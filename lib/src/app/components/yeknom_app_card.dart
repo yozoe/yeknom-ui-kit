@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../foundation/yeknom_app_theme_tokens.dart';
 
-/// A lightly outlined App surface with restrained elevation and complete input
-/// states.
+/// A soft, elevated App surface with complete pointer and keyboard states.
 class YeknomAppCard extends StatefulWidget {
   const YeknomAppCard({
     required this.child,
@@ -46,7 +45,6 @@ class _YeknomAppCardState extends State<YeknomAppCard> {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
     final tokens = YeknomAppThemeTokens.of(context);
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
     final duration = reduceMotion
@@ -64,25 +62,22 @@ class _YeknomAppCardState extends State<YeknomAppCard> {
       tokens.interactiveAccent.withValues(alpha: stateOpacity),
       baseColor,
     );
-    final restingOutlineOpacity = colorScheme.brightness == Brightness.dark
-        ? 0.48
-        : 0.34;
     final outlineColor = _focused
         ? tokens.interactiveAccent
         : _pressed
-        ? tokens.interactiveAccent.withValues(alpha: 0.42)
+        ? tokens.interactiveAccent.withValues(alpha: 0.24)
         : _hovered
-        ? tokens.interactiveAccent.withValues(alpha: 0.28)
-        : colorScheme.outlineVariant.withValues(alpha: restingOutlineOpacity);
+        ? tokens.interactiveAccent.withValues(alpha: 0.14)
+        : Colors.transparent;
     final shadows = <BoxShadow>[
       BoxShadow(
         color: tokens.shadowColor.withValues(
-          alpha: (tokens.shadowColor.a * (_hovered ? 0.72 : 0.5))
+          alpha: (tokens.shadowColor.a * (_hovered ? 0.9 : 0.62))
               .clamp(0.0, 1.0)
               .toDouble(),
         ),
-        blurRadius: _hovered ? 12 : 8,
-        offset: Offset(0, _hovered ? 4 : 2),
+        blurRadius: _hovered ? 24 : 18,
+        offset: Offset(0, _hovered ? 8 : 5),
       ),
     ];
 
@@ -96,13 +91,15 @@ class _YeknomAppCardState extends State<YeknomAppCard> {
             )
           : null,
       decoration: BoxDecoration(
-        color: backgroundColor,
         borderRadius: BorderRadius.circular(tokens.cardRadius),
         border: Border.all(color: outlineColor, width: _focused ? 2 : 1),
         boxShadow: shadows,
       ),
       child: Material(
-        color: Colors.transparent,
+        // The card's surface must be painted by Material so descendant
+        // ListTiles can render their ink effects above it.
+        color: backgroundColor,
+        animationDuration: duration,
         borderRadius: BorderRadius.circular(tokens.cardRadius),
         clipBehavior: Clip.antiAlias,
         child: InkWell(

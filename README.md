@@ -168,7 +168,7 @@ YeknomSurface(
 
 - `YeknomAppPage`：居中、可滚动且自适应页面宽度的用户端页面骨架。
 - `YeknomAppHero`：用于页面首屏的品牌化 Hero 区域。
-- `YeknomAppCard`：弱描边、柔和层级的内容卡片。
+- `YeknomAppCard`：以柔和阴影分层的内容卡片。
 - `YeknomAppSection`：带标题、描述和操作的宽松内容分区。
 - `YeknomAppActionTile`：用于设置、快捷入口和下一步操作的触控行。
 - `YeknomAppSheet`：键盘感知、内容可滚动的 App Bottom Sheet。

@@ -9,14 +9,14 @@ import 'package:flutter/material.dart';
 @immutable
 class YeknomAppThemeTokens extends ThemeExtension<YeknomAppThemeTokens> {
   const YeknomAppThemeTokens({
-    this.contentMaxWidth = 1120,
-    this.cardRadius = 18,
-    this.heroRadius = 24,
-    this.controlRadius = 14,
-    this.modalRadius = 22,
+    this.contentMaxWidth = 1080,
+    this.cardRadius = 24,
+    this.heroRadius = 32,
+    this.controlRadius = 16,
+    this.modalRadius = 28,
     this.minimumTapTarget = 48,
     this.primaryButtonHeight = 56,
-    this.pageGutter = 20,
+    this.pageGutter = 24,
     required this.canvas,
     required this.surface,
     required this.surfaceSoft,
@@ -35,15 +35,18 @@ class YeknomAppThemeTokens extends ThemeExtension<YeknomAppThemeTokens> {
   /// standalone App components usable under a host-provided Material theme.
   factory YeknomAppThemeTokens.fromColorScheme(ColorScheme scheme) {
     final dark = scheme.brightness == Brightness.dark;
-    final neutralHeroBase = dark
-        ? Color.lerp(scheme.surfaceContainerLowest, scheme.surface, 0.55)!
-        : scheme.onSurface;
+    final canvas = scheme.surfaceContainerLowest;
+    final surface = scheme.surface;
+    final surfaceSoft = Color.alphaBlend(
+      scheme.primary.withValues(alpha: dark ? 0.09 : 0.055),
+      scheme.surfaceContainerHigh,
+    );
     final heroBackground = Color.alphaBlend(
-      scheme.primary.withValues(alpha: dark ? 0.08 : 0.1),
-      neutralHeroBase,
+      scheme.primary.withValues(alpha: dark ? 0.14 : 0.08),
+      surfaceSoft,
     );
     final heroForeground = _readableColor(
-      preferred: dark ? scheme.onSurface : scheme.surface,
+      preferred: scheme.onSurface,
       against: heroBackground,
     );
     final heroMuted = _ensureTokenContrast(
@@ -71,15 +74,15 @@ class YeknomAppThemeTokens extends ThemeExtension<YeknomAppThemeTokens> {
     final interactiveAccent = _ensureTokenContrastAcross(
       preferred: scheme.primary,
       fallback: scheme.onSurface,
-      backgrounds: [scheme.surface, scheme.surfaceContainerHigh],
+      backgrounds: [surface, surfaceSoft],
       minimum: 3,
     );
 
     return YeknomAppThemeTokens(
-      canvas: scheme.surfaceContainerLowest,
-      surface: scheme.surface,
-      surfaceSoft: scheme.surfaceContainerHigh,
-      shadowColor: scheme.shadow.withValues(alpha: dark ? 0.24 : 0.07),
+      canvas: canvas,
+      surface: surface,
+      surfaceSoft: surfaceSoft,
+      shadowColor: scheme.shadow.withValues(alpha: dark ? 0.22 : 0.1),
       interactiveAccent: interactiveAccent,
       heroBackground: heroBackground,
       heroForeground: heroForeground,

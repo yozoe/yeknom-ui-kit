@@ -95,8 +95,8 @@ void main() {
     expect(find.byType(YeknomAppHero), findsOneWidget);
     expect(find.byType(YeknomAppCard), findsWidgets);
     expect(find.text('Yeknom'), findsOneWidget);
-    expect(find.text('APP'), findsOneWidget);
-    expect(find.text('6'), findsOneWidget);
+    expect(find.text('MOBILE'), findsOneWidget);
+    expect(find.text('4'), findsOneWidget);
     expect(find.text('48 px'), findsOneWidget);
     expect(find.text('2 种'), findsOneWidget);
     final experienceFrame = find.byKey(
@@ -115,7 +115,7 @@ void main() {
     expect(
       tester.getSemantics(find.byKey(const ValueKey('app_wide_nav_0'))),
       matchesSemantics(
-        label: '首页',
+        label: '总览',
         isButton: true,
         hasSelectedState: true,
         isSelected: true,
@@ -130,7 +130,7 @@ void main() {
     expect(
       tester.getSemantics(find.byKey(const ValueKey('app_wide_nav_1'))),
       matchesSemantics(
-        label: '探索',
+        label: '基础',
         isButton: true,
         hasSelectedState: true,
         isSelected: true,
@@ -164,20 +164,22 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('experience_app')));
     await tester.pumpAndSettle();
 
+    await tester.tap(find.byKey(const ValueKey('app_wide_nav_2')));
+    await tester.pumpAndSettle();
     final input = find.descendant(
-      of: find.byKey(const ValueKey('app_text_field')),
+      of: find.byKey(const ValueKey('app_components_page')),
       matching: find.byType(TextField),
     );
     await tester.ensureVisible(input);
     await tester.enterText(input, '保留这次预览进度');
 
-    final notifications = find.widgetWithText(SwitchListTile, '状态提示开关');
+    final notifications = find.widgetWithText(SwitchListTile, '完成后通知');
     await tester.ensureVisible(notifications);
     await tester.tap(notifications);
     await tester.pump();
     expect(tester.widget<SwitchListTile>(notifications).value, isFalse);
 
-    await tester.tap(find.byKey(const ValueKey('app_wide_nav_2')));
+    await tester.tap(find.byKey(const ValueKey('app_wide_nav_3')));
     await tester.pumpAndSettle();
     final focusMode = find.widgetWithText(SwitchListTile, '专注状态示例');
     await tester.tap(focusMode);
@@ -193,7 +195,7 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('experience_app')));
     await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('app_profile_page')), findsOneWidget);
+    expect(find.byKey(const ValueKey('app_states_page')), findsOneWidget);
     expect(
       tester
           .widget<SwitchListTile>(find.widgetWithText(SwitchListTile, '专注状态示例'))
@@ -201,10 +203,10 @@ void main() {
       isTrue,
     );
 
-    await tester.tap(find.byKey(const ValueKey('app_wide_nav_0')));
+    await tester.tap(find.byKey(const ValueKey('app_wide_nav_2')));
     await tester.pumpAndSettle();
     final restoredInput = find.descendant(
-      of: find.byKey(const ValueKey('app_text_field')),
+      of: find.byKey(const ValueKey('app_components_page')),
       matching: find.byType(TextField),
     );
     expect(
@@ -213,7 +215,7 @@ void main() {
     );
     expect(
       tester
-          .widget<SwitchListTile>(find.widgetWithText(SwitchListTile, '状态提示开关'))
+          .widget<SwitchListTile>(find.widgetWithText(SwitchListTile, '完成后通知'))
           .value,
       isFalse,
     );
@@ -257,7 +259,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('experience_app')));
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const ValueKey('app_nav_home')), findsOneWidget);
+    expect(find.byKey(const ValueKey('app_nav_overview')), findsOneWidget);
     expect(find.byKey(const ValueKey('app_signature_hero')), findsOneWidget);
     expect(
       tester
@@ -277,7 +279,24 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(YeknomAppSheet), findsOneWidget);
-    expect(find.text('App 体验实现说明'), findsOneWidget);
+    expect(find.text('移动规范检查表'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('mobile home leads with a focused experience task', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(const YeknomCatalogApp());
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('experience_app')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('把移动体验，\n整理成可执行的规范'), findsOneWidget);
+    expect(find.text('移动设计基线'), findsOneWidget);
+    expect(find.text('规范地图'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -292,32 +311,20 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('experience_app')));
     await tester.pumpAndSettle();
 
+    await tester.tap(find.byKey(const ValueKey('app_wide_nav_2')));
+    await tester.pumpAndSettle();
+
     await tester.tap(find.byKey(const ValueKey('app_color_preset_selector')));
     await tester.pumpAndSettle();
     expect(
-      tester
-          .widget<CheckedPopupMenuItem<YeknomColorPreset>>(
-            find.byKey(const ValueKey('app_color_preset_workbench')),
-          )
-          .checked,
-      isTrue,
+      find.descendant(
+        of: find.byKey(const ValueKey('app_color_preset_workbench')),
+        matching: find.byIcon(Icons.done),
+      ),
+      findsOneWidget,
     );
     await tester.tap(find.byKey(const ValueKey('app_color_preset_workbench')));
     await tester.pumpAndSettle();
-
-    final savedSage = find.text('护眼配色预览');
-    await tester.ensureVisible(savedSage);
-    await tester.tap(savedSage);
-    await tester.pumpAndSettle();
-    expect(find.text('已切换到护眼配色'), findsOneWidget);
-    expect(
-      tester
-          .widget<MaterialApp>(find.byType(MaterialApp))
-          .theme
-          ?.extension<YeknomPalette>()
-          ?.active,
-      YeknomPalette.fromPreset(YeknomColorPreset.sage, Brightness.light).active,
-    );
 
     final input = find.descendant(
       of: find.byKey(const ValueKey('app_text_field')),
@@ -325,19 +332,20 @@ void main() {
     );
     await tester.ensureVisible(input);
     await tester.enterText(input, '准备下一次发布');
-    await tester.tap(find.byKey(const ValueKey('app_clear_input')));
+    final clearInput = find.byKey(const ValueKey('app_clear_input'));
+    await tester.ensureVisible(clearInput);
+    await tester.tap(clearInput);
     await tester.pump();
     expect(tester.widget<TextField>(input).controller?.text, isEmpty);
 
     await tester.tap(find.byKey(const ValueKey('app_theme_toggle')));
     await tester.pumpAndSettle();
     expect(
-      tester
-          .widget<CheckedPopupMenuItem<ThemeMode>>(
-            find.byKey(const ValueKey('app_theme_mode_system')),
-          )
-          .checked,
-      isTrue,
+      find.descendant(
+        of: find.byKey(const ValueKey('app_theme_mode_system')),
+        matching: find.byIcon(Icons.done),
+      ),
+      findsOneWidget,
     );
     await tester.tap(find.byKey(const ValueKey('app_theme_mode_dark')));
     await tester.pumpAndSettle();
@@ -373,7 +381,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const ValueKey('app_wide_nav_0')), findsNothing);
-    expect(find.byKey(const ValueKey('app_nav_home')), findsOneWidget);
+    expect(find.byKey(const ValueKey('app_nav_overview')), findsOneWidget);
     expect(find.text('管理后台'), findsOneWidget);
     expect(find.text('前端应用'), findsOneWidget);
   });
@@ -420,6 +428,31 @@ void main() {
 
     expect(find.text('间距比例'), findsOneWidget);
     expect(find.text('32 px'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('mobile status feedback uses full-width app notices', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(const YeknomCatalogApp());
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('experience_app')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('app_nav_states')));
+    await tester.pumpAndSettle();
+
+    for (final key in const [
+      ValueKey('app_status_success'),
+      ValueKey('app_status_permission'),
+      ValueKey('app_status_error'),
+    ]) {
+      final notice = find.byKey(key);
+      await tester.ensureVisible(notice);
+      expect(tester.getSize(notice).width, greaterThanOrEqualTo(340));
+    }
     expect(tester.takeException(), isNull);
   });
 

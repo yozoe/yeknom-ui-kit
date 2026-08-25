@@ -44,21 +44,24 @@ abstract final class YeknomAppTheme {
       resolvedPalette.signal,
       darkColor: const Color(0xFF21170E),
     );
-    final canvas = resolvedPalette.bench;
-    final surface = resolvedPalette.module;
+    final canvas = Color.alphaBlend(
+      resolvedPalette.active.withValues(alpha: dark ? 0.035 : 0.018),
+      dark ? const Color(0xFF0E1111) : const Color(0xFFF8F7F2),
+    );
+    final surface = dark ? const Color(0xFF181C1C) : const Color(0xFFFEFDF9);
     final contentInk = _ensureContrast(
       preferred: resolvedPalette.trace,
       fallback: _onColor(surface, darkColor: darkInk),
       against: surface,
     );
     final surfaceSoft = Color.alphaBlend(
-      contentInk.withValues(alpha: dark ? 0.05 : 0.032),
-      surface,
+      resolvedPalette.active.withValues(alpha: dark ? 0.09 : 0.055),
+      dark ? const Color(0xFF202525) : const Color(0xFFF3F1EB),
     );
-    final shadowColor = Colors.black.withValues(alpha: dark ? 0.24 : 0.07);
+    final shadowColor = Colors.black.withValues(alpha: dark ? 0.22 : 0.1);
     final primaryContainer = Color.alphaBlend(
-      resolvedPalette.active.withValues(alpha: dark ? 0.14 : 0.08),
-      surface,
+      resolvedPalette.active.withValues(alpha: dark ? 0.18 : 0.1),
+      surfaceSoft,
     );
     final onPrimaryContainer = _ensureContrast(
       preferred: resolvedPalette.active,
@@ -66,8 +69,8 @@ abstract final class YeknomAppTheme {
       against: primaryContainer,
     );
     final secondaryContainer = Color.alphaBlend(
-      resolvedPalette.signal.withValues(alpha: dark ? 0.12 : 0.07),
-      surface,
+      resolvedPalette.signal.withValues(alpha: dark ? 0.16 : 0.09),
+      surfaceSoft,
     );
     final onSecondaryContainer = _ensureContrast(
       preferred: resolvedPalette.signal,
@@ -85,7 +88,7 @@ abstract final class YeknomAppTheme {
     final accentOnSurface = _ensureContrast(
       preferred: resolvedPalette.active,
       fallback: contentInk,
-      against: surface,
+      against: surfaceSoft,
     );
     final interactiveAccent = _ensureContrastAgainstAll(
       preferred: resolvedPalette.active,
@@ -94,10 +97,10 @@ abstract final class YeknomAppTheme {
       minimum: 3,
     );
     final onInteractiveAccent = _onColor(interactiveAccent, darkColor: darkInk);
-    final controlOutline = _ensureContrast(
+    final controlOutline = _ensureContrastAgainstAll(
       preferred: Color.alphaBlend(resolvedPalette.controlBorder, surface),
       fallback: contentInk,
-      against: surface,
+      backgrounds: [surface, surfaceSoft],
       minimum: 3,
     );
     final error = _ensureContrast(
@@ -115,20 +118,12 @@ abstract final class YeknomAppTheme {
       fallback: _onColor(errorContainer, darkColor: darkErrorInk),
       against: errorContainer,
     );
-    final proposedHeroBase = dark
-        ? Color.lerp(resolvedPalette.bench, resolvedPalette.module, 0.55)!
-        : resolvedPalette.trace;
-    final neutralHeroBase =
-        ThemeData.estimateBrightnessForColor(proposedHeroBase) ==
-            Brightness.dark
-        ? proposedHeroBase
-        : darkInk;
     final heroBackground = Color.alphaBlend(
-      resolvedPalette.active.withValues(alpha: dark ? 0.08 : 0.1),
-      neutralHeroBase,
+      resolvedPalette.active.withValues(alpha: dark ? 0.14 : 0.08),
+      surfaceSoft,
     );
     final heroForeground = _ensureContrast(
-      preferred: dark ? contentInk : surface,
+      preferred: contentInk,
       fallback: _onColor(heroBackground, darkColor: darkInk),
       against: heroBackground,
     );
@@ -179,7 +174,10 @@ abstract final class YeknomAppTheme {
           surfaceContainerLow: surface,
           surfaceContainer: surface,
           surfaceContainerHigh: surfaceSoft,
-          surfaceContainerHighest: resolvedPalette.raised,
+          surfaceContainerHighest: Color.alphaBlend(
+            resolvedPalette.active.withValues(alpha: dark ? 0.13 : 0.075),
+            surfaceSoft,
+          ),
           outline: controlOutline,
           outlineVariant: resolvedPalette.border,
           shadow: shadowColor,
@@ -270,11 +268,9 @@ abstract final class YeknomAppTheme {
     );
     final cardShape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(tokens.cardRadius),
-      side: BorderSide(color: resolvedPalette.border),
     );
     final modalShape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(tokens.modalRadius),
-      side: BorderSide(color: resolvedPalette.border),
     );
     final sheetShape = RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(
@@ -283,7 +279,6 @@ abstract final class YeknomAppTheme {
     );
     final menuShape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(tokens.controlRadius),
-      side: BorderSide(color: resolvedPalette.border),
     );
     final restingFieldBorder = OutlineInputBorder(
       borderRadius: BorderRadius.circular(tokens.controlRadius),
@@ -297,7 +292,7 @@ abstract final class YeknomAppTheme {
       canvasColor: tokens.surface,
       cardColor: tokens.surface,
       shadowColor: tokens.shadowColor,
-      dividerColor: resolvedPalette.border,
+      dividerColor: contentInk.withValues(alpha: dark ? 0.16 : 0.1),
       disabledColor: resolvedPalette.faint,
       focusColor: interactiveAccent.withValues(alpha: 0.12),
       hoverColor: interactiveAccent.withValues(alpha: 0.07),
@@ -308,13 +303,13 @@ abstract final class YeknomAppTheme {
       textTheme: textTheme,
       iconTheme: base.iconTheme.copyWith(color: onSurfaceVariant, size: 24),
       appBarTheme: AppBarTheme(
-        backgroundColor: tokens.canvas,
+        backgroundColor: tokens.surface,
         foregroundColor: contentInk,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
-        toolbarHeight: 64,
+        toolbarHeight: 68,
         titleSpacing: tokens.pageGutter,
         iconTheme: IconThemeData(color: contentInk, size: 24),
         actionsIconTheme: IconThemeData(color: contentInk, size: 24),
@@ -324,7 +319,7 @@ abstract final class YeknomAppTheme {
         color: tokens.surface,
         surfaceTintColor: Colors.transparent,
         shadowColor: tokens.shadowColor,
-        elevation: 0,
+        elevation: dark ? 1 : 2,
         margin: EdgeInsets.zero,
         clipBehavior: Clip.antiAlias,
         shape: cardShape,
@@ -360,7 +355,7 @@ abstract final class YeknomAppTheme {
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: tokens.surface,
+        fillColor: tokens.surfaceSoft,
         isDense: false,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 16,
@@ -379,7 +374,7 @@ abstract final class YeknomAppTheme {
         border: restingFieldBorder,
         enabledBorder: restingFieldBorder,
         disabledBorder: restingFieldBorder.copyWith(
-          borderSide: BorderSide(color: resolvedPalette.border),
+          borderSide: BorderSide(color: controlOutline.withValues(alpha: 0.38)),
         ),
         focusedBorder: restingFieldBorder.copyWith(
           borderSide: BorderSide(color: interactiveAccent, width: 1.8),
@@ -407,7 +402,7 @@ abstract final class YeknomAppTheme {
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          backgroundColor: tokens.surface,
+          backgroundColor: tokens.surfaceSoft,
           foregroundColor: accentOnSurface,
           disabledForegroundColor: resolvedPalette.faint,
           disabledBackgroundColor: tokens.surfaceSoft,
@@ -440,12 +435,12 @@ abstract final class YeknomAppTheme {
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(
-        height: 72,
+        height: 80,
         backgroundColor: tokens.surface,
         surfaceTintColor: Colors.transparent,
         shadowColor: tokens.shadowColor,
-        elevation: 0,
-        indicatorColor: Colors.transparent,
+        elevation: dark ? 2 : 4,
+        indicatorColor: scheme.primaryContainer,
         indicatorShape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(tokens.controlRadius - 4),
         ),
@@ -470,10 +465,10 @@ abstract final class YeknomAppTheme {
         }),
       ),
       navigationRailTheme: NavigationRailThemeData(
-        backgroundColor: tokens.surface,
+        backgroundColor: tokens.canvas,
         elevation: 0,
         useIndicator: true,
-        indicatorColor: Colors.transparent,
+        indicatorColor: scheme.primaryContainer,
         indicatorShape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(tokens.controlRadius - 4),
         ),
@@ -492,8 +487,8 @@ abstract final class YeknomAppTheme {
         textColor: contentInk,
         selectedColor: scheme.onPrimaryContainer,
         selectedTileColor: scheme.primaryContainer,
-        minVerticalPadding: 12,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+        minVerticalPadding: 14,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
         horizontalTitleGap: 12,
         shape: controlShape,
       ),

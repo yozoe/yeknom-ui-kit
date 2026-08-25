@@ -267,18 +267,23 @@ class YeknomSwitchTile extends StatelessWidget {
         ),
       ),
     );
-    final tile = InkWell(
-      onTap: enabled ? () => onChanged?.call(!value) : null,
-      excludeFromSemantics: true,
+    final tile = Material(
+      color: Colors.transparent,
       borderRadius: YeknomRadii.control,
-      child: ListTile(
-        enabled: enabled,
-        title: title,
-        subtitle: subtitle,
-        leading: leadingControl ? control : secondary,
-        trailing: leadingControl ? secondary : control,
-        contentPadding: contentPadding,
-        dense: dense,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: enabled ? () => onChanged?.call(!value) : null,
+        excludeFromSemantics: true,
+        borderRadius: YeknomRadii.control,
+        child: ListTile(
+          enabled: enabled,
+          title: title,
+          subtitle: subtitle,
+          leading: leadingControl ? control : secondary,
+          trailing: leadingControl ? secondary : control,
+          contentPadding: contentPadding,
+          dense: dense,
+        ),
       ),
     );
 

@@ -296,14 +296,13 @@ void main() {
       actionTheme.style?.backgroundColor?.resolve({WidgetState.disabled}),
       isNot(colorScheme.primary),
     );
-    expect(visualDecoration.color, Colors.transparent);
-    expect(visualDecoration.border, isA<BorderDirectional>());
-    expect((visualDecoration.border! as BorderDirectional).start.width, 1);
+    expect(visualDecoration.color, tokens.heroAction);
+    expect(visualDecoration.border, isNull);
     expect(visualDecoration.boxShadow, isNull);
     expect(heroDecoration.color, tokens.heroBackground);
     expect(heroDecoration.gradient, isNull);
-    expect(heroDecoration.boxShadow, isNull);
-    expect(heroDecoration.border?.top.width, 1);
+    expect(heroDecoration.boxShadow, hasLength(1));
+    expect(heroDecoration.border, isNull);
   });
 
   testWidgets('Hero distinguishes disabled states for every action type', (
@@ -491,7 +490,7 @@ void main() {
           tester,
           find.byKey(cardKey),
         ).boxShadow?.single.blurRadius,
-        8,
+        18,
       );
       expect(
         _animatedDecoration(tester, find.byKey(cardKey)).border?.top.width,
@@ -507,7 +506,7 @@ void main() {
           tester,
           find.byKey(cardKey),
         ).boxShadow?.single.blurRadius,
-        12,
+        24,
       );
       await pointer.moveTo(Offset.zero);
       await pointer.removePointer();
@@ -644,14 +643,17 @@ void main() {
       _animatedDecoration(tester, find.byKey(tileKey)).border?.top.width,
       1,
     );
-    expect(_animatedDecoration(tester, find.byKey(tileKey)).boxShadow, isNull);
+    expect(
+      _animatedDecoration(tester, find.byKey(tileKey)).boxShadow,
+      hasLength(1),
+    );
 
     await tester.tap(find.byKey(tileKey));
     await tester.sendKeyEvent(LogicalKeyboardKey.tab);
     await tester.pumpAndSettle();
     expect(
-      _animatedDecoration(tester, find.byKey(tileKey)).boxShadow?.single.color,
-      tokens.interactiveAccent,
+      _animatedDecoration(tester, find.byKey(tileKey)).boxShadow?.first.color,
+      tokens.interactiveAccent.withValues(alpha: 0.2),
     );
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     expect(presses, 2);
@@ -667,7 +669,10 @@ void main() {
         isEnabled: false,
       ),
     );
-    expect(_animatedDecoration(tester, find.byKey(tileKey)).boxShadow, isNull);
+    expect(
+      _animatedDecoration(tester, find.byKey(tileKey)).boxShadow,
+      hasLength(1),
+    );
     await tester.tap(find.byKey(tileKey), warnIfMissed: false);
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     expect(presses, 2);

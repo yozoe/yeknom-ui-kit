@@ -65,16 +65,13 @@ class _YeknomAppActionTileState extends State<YeknomAppActionTile> {
       tokens.interactiveAccent.withValues(alpha: stateOpacity),
       tokens.surface,
     );
-    final restingOutlineOpacity = colorScheme.brightness == Brightness.dark
-        ? 0.46
-        : 0.32;
     final outlineColor = _focused
         ? tokens.interactiveAccent
         : _pressed
-        ? tokens.interactiveAccent.withValues(alpha: 0.38)
+        ? tokens.interactiveAccent.withValues(alpha: 0.22)
         : _hovered
-        ? tokens.interactiveAccent.withValues(alpha: 0.24)
-        : colorScheme.outlineVariant.withValues(alpha: restingOutlineOpacity);
+        ? tokens.interactiveAccent.withValues(alpha: 0.12)
+        : Colors.transparent;
 
     final tile = AnimatedContainer(
       duration: duration,
@@ -84,15 +81,19 @@ class _YeknomAppActionTileState extends State<YeknomAppActionTile> {
         color: backgroundColor,
         borderRadius: BorderRadius.circular(tokens.controlRadius),
         border: Border.all(color: outlineColor, width: _focused ? 2 : 1),
-        boxShadow: _focused
-            ? [
-                BoxShadow(
-                  color: tokens.interactiveAccent,
-                  blurRadius: 0,
-                  spreadRadius: 2,
-                ),
-              ]
-            : null,
+        boxShadow: [
+          if (_focused)
+            BoxShadow(
+              color: tokens.interactiveAccent.withValues(alpha: 0.2),
+              blurRadius: 0,
+              spreadRadius: 2,
+            ),
+          BoxShadow(
+            color: tokens.shadowColor.withValues(alpha: 0.45),
+            blurRadius: 14,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
       child: Material(
         color: Colors.transparent,
@@ -171,13 +172,19 @@ class _YeknomAppActionTileState extends State<YeknomAppActionTile> {
                 return Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    SizedBox(
+                    Container(
                       width: tokens.minimumTapTarget,
                       height: tokens.minimumTapTarget,
+                      decoration: BoxDecoration(
+                        color: colorScheme.primaryContainer,
+                        borderRadius: BorderRadius.circular(
+                          tokens.controlRadius - 2,
+                        ),
+                      ),
                       child: Center(
                         child: IconTheme.merge(
                           data: IconThemeData(
-                            color: tokens.interactiveAccent,
+                            color: colorScheme.onPrimaryContainer,
                             size: 22,
                           ),
                           child: widget.leading,

@@ -4,8 +4,8 @@ import '../foundation/yeknom_app_theme_tokens.dart';
 
 /// A characteristic opening surface for an App page.
 ///
-/// The visual direction uses a restrained dashboard panel, one compact signal
-/// marker and an optional outlined shelf for product-specific content.
+/// The visual direction uses a spacious branded field and an optional soft
+/// shelf for product-specific content.
 class YeknomAppHero extends StatelessWidget {
   const YeknomAppHero({
     required this.title,
@@ -34,8 +34,8 @@ class YeknomAppHero extends StatelessWidget {
         final resolvedPadding =
             padding ??
             EdgeInsets.symmetric(
-              horizontal: compact ? 24 : 40,
-              vertical: compact ? 24 : 32,
+              horizontal: compact ? 24 : 48,
+              vertical: compact ? 28 : 44,
             );
         final copy = _HeroCopy(
           title: title,
@@ -54,16 +54,20 @@ class YeknomAppHero extends StatelessWidget {
           decoration: BoxDecoration(
             color: tokens.heroBackground,
             borderRadius: BorderRadius.circular(tokens.heroRadius),
-            border: Border.all(
-              color: tokens.heroForeground.withValues(alpha: 0.14),
-            ),
+            boxShadow: [
+              BoxShadow(
+                color: tokens.shadowColor.withValues(alpha: 0.55),
+                blurRadius: 28,
+                offset: const Offset(0, 10),
+              ),
+            ],
           ),
           child: compact
               ? Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     copy,
-                    if (shelf != null) ...[const SizedBox(height: 28), shelf],
+                    if (shelf != null) ...[const SizedBox(height: 32), shelf],
                   ],
                 )
               : Row(
@@ -71,7 +75,7 @@ class YeknomAppHero extends StatelessWidget {
                   children: [
                     Expanded(flex: shelf == null ? 1 : 6, child: copy),
                     if (shelf != null) ...[
-                      const SizedBox(width: 40),
+                      const SizedBox(width: 48),
                       Expanded(flex: 4, child: shelf),
                     ],
                   ],
@@ -125,7 +129,7 @@ class _HeroCopy extends StatelessWidget {
                     color: tokens.heroAccent,
                     borderRadius: BorderRadius.circular(2),
                   ),
-                  child: const SizedBox.square(dimension: 7),
+                  child: const SizedBox(width: 22, height: 5),
                 ),
               ),
               const SizedBox(width: 10),
@@ -141,7 +145,7 @@ class _HeroCopy extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 20),
         ],
         Semantics(
           header: true,
@@ -159,7 +163,7 @@ class _HeroCopy extends StatelessWidget {
             child: title,
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 18),
         ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 620),
           child: DefaultTextStyle.merge(
@@ -171,7 +175,7 @@ class _HeroCopy extends StatelessWidget {
           ),
         ),
         if (actions.isNotEmpty) ...[
-          const SizedBox(height: 28),
+          const SizedBox(height: 32),
           Theme(
             data: theme.copyWith(
               filledButtonTheme: FilledButtonThemeData(
@@ -255,9 +259,6 @@ class _VisualShelf extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = YeknomAppThemeTokens.of(context);
     final progressTrack = _progressTrackColor(tokens);
-    final divider = BorderSide(
-      color: tokens.heroForeground.withValues(alpha: 0.18),
-    );
 
     return ProgressIndicatorTheme(
       data: ProgressIndicatorTheme.of(context).copyWith(
@@ -267,14 +268,10 @@ class _VisualShelf extends StatelessWidget {
       ),
       child: Container(
         constraints: BoxConstraints(minHeight: compact ? 132 : 160),
-        padding: compact
-            ? const EdgeInsets.only(top: 24)
-            : const EdgeInsetsDirectional.fromSTEB(28, 8, 0, 8),
+        padding: const EdgeInsets.all(24),
         decoration: BoxDecoration(
-          color: Colors.transparent,
-          border: compact
-              ? Border(top: divider)
-              : BorderDirectional(start: divider),
+          color: tokens.heroAction,
+          borderRadius: BorderRadius.circular(tokens.cardRadius),
         ),
         child: IconTheme.merge(
           data: IconThemeData(color: tokens.heroForeground),

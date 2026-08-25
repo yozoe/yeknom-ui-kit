@@ -32,11 +32,11 @@ class YeknomAppPage extends StatelessWidget {
             padding ??
             EdgeInsets.symmetric(
               horizontal: constraints.maxWidth < 600
-                  ? 16
+                  ? 20
                   : constraints.maxWidth < 1024
                   ? tokens.pageGutter
                   : tokens.pageGutter + 12,
-              vertical: constraints.maxWidth < 600 ? 20 : 32,
+              vertical: constraints.maxWidth < 600 ? 24 : 36,
             );
 
         return SingleChildScrollView(

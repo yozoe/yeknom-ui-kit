@@ -65,12 +65,9 @@ class AppPreviewHome extends StatelessWidget {
             ],
           ),
           body: switch (destination) {
-            0 => _HomeExperiencePage(
+            0 => _MobileOverviewPage(
               experience: experience,
               onExperienceChanged: onExperienceChanged,
-              notificationsEnabled: notificationsEnabled,
-              goalController: goalController,
-              onNotificationsChanged: onNotificationsChanged,
               onApplySage: () {
                 onColorPresetChanged(YeknomColorPreset.sage);
                 _showMessage(context, '已切换到护眼配色');
@@ -78,12 +75,19 @@ class AppPreviewHome extends StatelessWidget {
               onContinue: () => _showContinueSheet(context),
               onMessage: (message) => _showMessage(context, message),
             ),
-            1 => _DiscoverExperiencePage(
+            1 => _MobileFoundationsPage(
               experience: experience,
               onExperienceChanged: onExperienceChanged,
+            ),
+            2 => _MobileComponentsPage(
+              experience: experience,
+              onExperienceChanged: onExperienceChanged,
+              notificationsEnabled: notificationsEnabled,
+              goalController: goalController,
+              onNotificationsChanged: onNotificationsChanged,
               onMessage: (message) => _showMessage(context, message),
             ),
-            _ => _ProfileExperiencePage(
+            _ => _MobileStatesPage(
               experience: experience,
               onExperienceChanged: onExperienceChanged,
               focusModeEnabled: focusModeEnabled,
@@ -98,22 +102,28 @@ class AppPreviewHome extends StatelessWidget {
                   onDestinationSelected: onDestinationChanged,
                   destinations: const [
                     NavigationDestination(
-                      key: ValueKey('app_nav_home'),
-                      icon: Icon(Icons.home_outlined),
-                      selectedIcon: Icon(Icons.home_rounded),
-                      label: '首页',
+                      key: ValueKey('app_nav_overview'),
+                      icon: Icon(Icons.dashboard_outlined),
+                      selectedIcon: Icon(Icons.dashboard_rounded),
+                      label: '总览',
                     ),
                     NavigationDestination(
-                      key: ValueKey('app_nav_discover'),
-                      icon: Icon(Icons.explore_outlined),
-                      selectedIcon: Icon(Icons.explore_rounded),
-                      label: '探索',
+                      key: ValueKey('app_nav_foundations'),
+                      icon: Icon(Icons.palette_outlined),
+                      selectedIcon: Icon(Icons.palette_rounded),
+                      label: '基础',
                     ),
                     NavigationDestination(
-                      key: ValueKey('app_nav_profile'),
-                      icon: Icon(Icons.person_outline_rounded),
-                      selectedIcon: Icon(Icons.person_rounded),
-                      label: '我的',
+                      key: ValueKey('app_nav_components'),
+                      icon: Icon(Icons.widgets_outlined),
+                      selectedIcon: Icon(Icons.widgets_rounded),
+                      label: '控件',
+                    ),
+                    NavigationDestination(
+                      key: ValueKey('app_nav_states'),
+                      icon: Icon(Icons.notifications_none_rounded),
+                      selectedIcon: Icon(Icons.notifications_rounded),
+                      label: '状态',
                     ),
                   ],
                 ),
@@ -132,7 +142,7 @@ class AppPreviewHome extends StatelessWidget {
     return showYeknomAppSheet<void>(
       context: context,
       builder: (sheetContext) => YeknomAppSheet(
-        title: const Text('App 体验实现说明'),
+        title: const Text('移动规范检查表'),
         actions: [
           YeknomButton.text(
             label: const Text('关闭'),
@@ -140,15 +150,15 @@ class AppPreviewHome extends StatelessWidget {
           ),
           YeknomButton.filled(
             key: const ValueKey('app_sheet_confirm'),
-            label: const Text('继续浏览'),
+            label: const Text('开始浏览'),
             icon: const Icon(Icons.arrow_forward_rounded),
             onPressed: () {
               Navigator.pop(sheetContext);
-              _showMessage(context, '已返回 App 体验预览');
+              _showMessage(context, '已返回移动规范总览');
             },
           ),
         ],
-        child: const Text('当前预览聚焦 6 个 App 专用组件、48 px 最小触控目标，以及桌面与移动两套导航布局。'),
+        child: const Text('从基础、控件到状态逐层检查，重点关注单手操作、安全区域、大字体和移动反馈。'),
       ),
     );
   }
@@ -186,7 +196,7 @@ class _AppBrand extends StatelessWidget {
                 borderRadius: BorderRadius.circular(999),
               ),
               child: Text(
-                'APP',
+                'MOBILE',
                 style: textTheme.labelSmall?.copyWith(
                   color: scheme.primary,
                   fontWeight: FontWeight.w800,
@@ -214,9 +224,10 @@ class _WideNavigation extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const destinations = [
-      (Icons.home_outlined, Icons.home_rounded, '首页'),
-      (Icons.explore_outlined, Icons.explore_rounded, '探索'),
-      (Icons.person_outline_rounded, Icons.person_rounded, '我的'),
+      (Icons.dashboard_outlined, Icons.dashboard_rounded, '总览'),
+      (Icons.palette_outlined, Icons.palette_rounded, '基础'),
+      (Icons.widgets_outlined, Icons.widgets_rounded, '控件'),
+      (Icons.notifications_none_rounded, Icons.notifications_rounded, '状态'),
     ];
     return Padding(
       padding: const EdgeInsetsDirectional.only(end: 12),
@@ -274,11 +285,13 @@ class _ColorPresetButton extends StatelessWidget {
       onSelected: onChanged,
       itemBuilder: (context) => [
         for (final option in YeknomColorPreset.values)
-          CheckedPopupMenuItem(
+          PopupMenuItem(
             key: ValueKey('app_color_preset_${option.name}'),
             value: option,
-            checked: option == preset,
-            child: Text(option.appLabel),
+            child: _PopupMenuChoice(
+              selected: option == preset,
+              child: Text(option.appLabel),
+            ),
           ),
       ],
       icon: const Icon(Icons.palette_outlined),
@@ -307,11 +320,13 @@ class _ThemeModeButton extends StatelessWidget {
       onSelected: onChanged,
       itemBuilder: (context) => [
         for (final option in ThemeMode.values)
-          CheckedPopupMenuItem(
+          PopupMenuItem(
             key: ValueKey('app_theme_mode_${option.name}'),
             value: option,
-            checked: option == mode,
-            child: Text(option.appLabel),
+            child: _PopupMenuChoice(
+              selected: option == mode,
+              child: Text(option.appLabel),
+            ),
           ),
       ],
       icon: Icon(
@@ -323,6 +338,32 @@ class _ThemeModeButton extends StatelessWidget {
         semanticLabel: mode == ThemeMode.system
             ? '当前系统外观为${brightness == Brightness.dark ? '深色' : '浅色'}'
             : null,
+      ),
+    );
+  }
+}
+
+class _PopupMenuChoice extends StatelessWidget {
+  const _PopupMenuChoice({required this.selected, required this.child});
+
+  final bool selected;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      selected: selected,
+      child: Row(
+        children: [
+          ExcludeSemantics(
+            child: SizedBox(
+              width: 24,
+              child: selected ? const Icon(Icons.done) : null,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(child: child),
+        ],
       ),
     );
   }
@@ -365,13 +406,10 @@ class _PageExperienceSwitcher extends StatelessWidget {
   }
 }
 
-class _HomeExperiencePage extends StatelessWidget {
-  const _HomeExperiencePage({
+class _MobileOverviewPage extends StatelessWidget {
+  const _MobileOverviewPage({
     required this.experience,
     required this.onExperienceChanged,
-    required this.notificationsEnabled,
-    required this.goalController,
-    required this.onNotificationsChanged,
     required this.onApplySage,
     required this.onContinue,
     required this.onMessage,
@@ -379,9 +417,6 @@ class _HomeExperiencePage extends StatelessWidget {
 
   final ExampleExperience experience;
   final ValueChanged<ExampleExperience> onExperienceChanged;
-  final bool notificationsEnabled;
-  final TextEditingController goalController;
-  final ValueChanged<bool> onNotificationsChanged;
   final VoidCallback onApplySage;
   final VoidCallback onContinue;
   final ValueChanged<String> onMessage;
@@ -400,114 +435,58 @@ class _HomeExperiencePage extends StatelessWidget {
           const SizedBox(height: 24),
           YeknomAppHero(
             key: const ValueKey('app_signature_hero'),
-            eyebrow: const Text('APP EXPERIENCE / UI KIT'),
-            title: const Text('把组件系统，\n落到真实前端体验'),
+            eyebrow: const Text('YEKNOM / MOBILE SYSTEM'),
+            title: const Text('把移动体验，\n整理成可执行的规范'),
             description: const Text(
-              '用更宽松的布局、清晰的主任务和触控友好的控件，验证 UI Kit 在用户端场景中的表达。',
+              '围绕单手操作、连续阅读和即时反馈建立规则；组件按移动任务重新选择，不照搬管理后台。',
             ),
             actions: [
               YeknomButton.filled(
                 key: const ValueKey('app_primary_action'),
-                label: const Text('查看实现说明'),
-                icon: const Icon(Icons.notes_rounded),
+                label: const Text('查看检查表'),
+                icon: const Icon(Icons.fact_check_outlined),
                 onPressed: onContinue,
               ),
               YeknomButton.text(
-                label: const Text('试用反馈提示'),
-                onPressed: () => onMessage('这是 App Theme 下的反馈提示示例'),
+                label: const Text('预览护眼配色'),
+                onPressed: onApplySage,
               ),
             ],
-            visual: const _AppExperienceSnapshot(),
+            visual: const _MobileSystemSnapshot(),
           ),
           const SizedBox(height: 32),
           YeknomAppSection(
-            title: const Text('体验构件'),
-            description: const Text('围绕用户端首屏与连续操作，组合专用页面组件和共享基础控件。'),
-            action: TextButton(
-              onPressed: () => onMessage('当前页面展示 6 个 App 专用组件'),
-              child: const Text('组件说明'),
-            ),
+            title: const Text('移动设计基线'),
+            description: const Text('先保证拇指够得到、内容看得清、状态来得及理解，再增加视觉表达。'),
             child: _ResponsiveFeatureCards(onMessage: onMessage),
           ),
           const SizedBox(height: 32),
           YeknomAppSection(
-            title: const Text('实现检查'),
-            description: const Text('每一项都对应当前 Example 中可以直接验证的布局、组件或主题能力。'),
+            title: const Text('规范地图'),
+            description: const Text('四个层级分别回答视觉从哪里来、控件如何使用，以及异常如何恢复。'),
             child: Column(
               children: [
-                YeknomAppActionTile(
-                  leading: const Icon(Icons.view_day_outlined),
-                  title: const Text('响应式页面骨架'),
-                  subtitle: const Text('YeknomAppPage · 安全区域与内容宽度'),
-                  trailing: const Icon(Icons.chevron_right_rounded),
-                  onPressed: () => onMessage('页面骨架组件：YeknomAppPage'),
+                _MobileMapTile(
+                  icon: Icons.palette_outlined,
+                  title: '基础',
+                  subtitle: '颜色、文字、间距、圆角和触控尺寸',
+                  onPressed: () => onMessage('请从底部导航进入「基础」'),
                 ),
                 const SizedBox(height: 12),
-                YeknomAppActionTile(
-                  leading: const Icon(Icons.view_agenda_outlined),
-                  title: const Text('内容卡片与动作行'),
-                  subtitle: const Text('YeknomAppCard + YeknomAppActionTile'),
-                  trailing: const Icon(Icons.chevron_right_rounded),
-                  onPressed: () => onMessage('内容组件支持指针、键盘与触控反馈'),
+                _MobileMapTile(
+                  icon: Icons.widgets_outlined,
+                  title: '控件',
+                  subtitle: '移动动作、输入、列表、导航与底部弹层',
+                  onPressed: () => onMessage('请从底部导航进入「控件」'),
                 ),
                 const SizedBox(height: 12),
-                YeknomAppActionTile(
-                  leading: const Icon(Icons.visibility_outlined),
-                  title: const Text('护眼配色预览'),
-                  subtitle: const Text('Sage · 点击应用到当前预览'),
-                  trailing: const Icon(Icons.chevron_right_rounded),
-                  onPressed: onApplySage,
+                _MobileMapTile(
+                  icon: Icons.notifications_none_rounded,
+                  title: '状态',
+                  subtitle: '页面反馈、权限、加载、空态和失败恢复',
+                  onPressed: () => onMessage('请从底部导航进入「状态」'),
                 ),
               ],
-            ),
-          ),
-          const SizedBox(height: 32),
-          YeknomAppSection(
-            title: const Text('共享基础控件'),
-            description: const Text('按钮与输入行为复用，外观由 App Theme 重新定义。'),
-            child: YeknomAppCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  YeknomTextField(
-                    key: const ValueKey('app_text_field'),
-                    controller: goalController,
-                    decoration: const InputDecoration(
-                      labelText: '记录本次体验检查',
-                      hintText: '例如：确认移动端触控间距',
-                      prefixIcon: Icon(Icons.edit_note_rounded),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: const Text('状态提示开关'),
-                    subtitle: const Text('演示 Switch 在 App Theme 下的触控与状态'),
-                    value: notificationsEnabled,
-                    onChanged: onNotificationsChanged,
-                  ),
-                  const SizedBox(height: 8),
-                  Wrap(
-                    alignment: WrapAlignment.end,
-                    spacing: 12,
-                    runSpacing: 12,
-                    children: [
-                      YeknomButton.text(
-                        key: const ValueKey('app_clear_input'),
-                        label: const Text('清除'),
-                        onPressed: () {
-                          goalController.clear();
-                          onMessage('输入已经清除');
-                        },
-                      ),
-                      YeknomButton.filled(
-                        label: const Text('保留预览设置'),
-                        onPressed: () => onMessage('设置仅保留在本次预览中'),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
             ),
           ),
         ],
@@ -516,21 +495,19 @@ class _HomeExperiencePage extends StatelessWidget {
   }
 }
 
-class _DiscoverExperiencePage extends StatelessWidget {
-  const _DiscoverExperiencePage({
+class _MobileFoundationsPage extends StatelessWidget {
+  const _MobileFoundationsPage({
     required this.experience,
     required this.onExperienceChanged,
-    required this.onMessage,
   });
 
   final ExampleExperience experience;
   final ValueChanged<ExampleExperience> onExperienceChanged;
-  final ValueChanged<String> onMessage;
 
   @override
   Widget build(BuildContext context) {
     return YeknomAppPage(
-      key: const ValueKey('app_discover_page'),
+      key: const ValueKey('app_foundations_page'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -538,25 +515,29 @@ class _DiscoverExperiencePage extends StatelessWidget {
             experience: experience,
             onChanged: onExperienceChanged,
           ),
-          const SizedBox(height: 24),
-          YeknomAppHero(
-            eyebrow: const Text('APP COMPONENTS / COMPOSITION'),
-            title: const Text('组合用户端页面，\n不复制后台结构'),
-            description: const Text(
-              '用 Hero、Section、Card 和 ActionTile 建立内容顺序，让操作跟随任务而不是工具栏。',
-            ),
-            actions: [
-              YeknomButton.filled(
-                label: const Text('显示反馈示例'),
-                onPressed: () => onMessage('组件组合反馈示例已显示'),
-              ),
-            ],
+          const SizedBox(height: 28),
+          const _MobilePageHeading(
+            eyebrow: 'FOUNDATIONS',
+            title: '基础',
+            description: '移动基础规范围绕触控、可读性和安全区域展开，密度比管理后台更舒展。',
           ),
           const SizedBox(height: 32),
-          YeknomAppSection(
-            title: const Text('两种内容组合'),
-            description: const Text('相同基础能力，在用户端以阅读顺序和触控反馈组织。'),
-            child: _ResponsiveFeatureCards(onMessage: onMessage),
+          const YeknomAppSection(
+            title: Text('触控与布局'),
+            description: Text('主操作使用 56 px 高度，其他交互至少保留 48 × 48 px 的命中区域。'),
+            child: _TouchFoundationCard(),
+          ),
+          const SizedBox(height: 32),
+          const YeknomAppSection(
+            title: Text('间距与圆角'),
+            description: Text('间距服从内容节奏；圆角区分控件、卡片和模态层级。'),
+            child: _SpacingAndRadiusCard(),
+          ),
+          const SizedBox(height: 32),
+          const YeknomAppSection(
+            title: Text('文字与语义色'),
+            description: Text('正文保持阅读舒适，颜色只承担强调、成功、提醒和失败等职责。'),
+            child: _TypeAndColorCard(),
           ),
         ],
       ),
@@ -564,8 +545,119 @@ class _DiscoverExperiencePage extends StatelessWidget {
   }
 }
 
-class _ProfileExperiencePage extends StatelessWidget {
-  const _ProfileExperiencePage({
+class _MobileComponentsPage extends StatelessWidget {
+  const _MobileComponentsPage({
+    required this.experience,
+    required this.onExperienceChanged,
+    required this.notificationsEnabled,
+    required this.goalController,
+    required this.onNotificationsChanged,
+    required this.onMessage,
+  });
+
+  final ExampleExperience experience;
+  final ValueChanged<ExampleExperience> onExperienceChanged;
+  final bool notificationsEnabled;
+  final TextEditingController goalController;
+  final ValueChanged<bool> onNotificationsChanged;
+  final ValueChanged<String> onMessage;
+
+  @override
+  Widget build(BuildContext context) {
+    return YeknomAppPage(
+      key: const ValueKey('app_components_page'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _PageExperienceSwitcher(
+            experience: experience,
+            onChanged: onExperienceChanged,
+          ),
+          const SizedBox(height: 28),
+          const _MobilePageHeading(
+            eyebrow: 'COMPONENTS',
+            title: '控件',
+            description: '优先覆盖高频移动任务：主动作、输入、设置、列表导航和底部弹层。',
+          ),
+          const SizedBox(height: 32),
+          YeknomAppSection(
+            title: const Text('动作与输入'),
+            description: const Text('主动作在窄屏占满可用宽度；输入与开关保留明确标签和反馈。'),
+            child: _MobileControlsCard(
+              controller: goalController,
+              notificationsEnabled: notificationsEnabled,
+              onNotificationsChanged: onNotificationsChanged,
+              onClear: () {
+                goalController.clear();
+                onMessage('输入已经清除');
+              },
+              onSubmit: () => onMessage('表单示例已提交'),
+            ),
+          ),
+          const SizedBox(height: 32),
+          YeknomAppSection(
+            title: const Text('列表与导航'),
+            description: const Text('整行可点、信息主次明确，常用入口靠近拇指可达区域。'),
+            child: Column(
+              children: [
+                _MobileMapTile(
+                  icon: Icons.account_circle_outlined,
+                  title: '账户与安全',
+                  subtitle: '头像、标题、说明和进入提示组成完整命中区',
+                  onPressed: () => onMessage('已打开账户与安全示例'),
+                ),
+                const SizedBox(height: 12),
+                _MobileMapTile(
+                  icon: Icons.download_for_offline_outlined,
+                  title: '离线内容',
+                  subtitle: '支持附加状态，但不挤压主要信息',
+                  onPressed: () => onMessage('已打开离线内容示例'),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 32),
+          YeknomAppSection(
+            title: const Text('底部弹层'),
+            description: const Text('用于移动端的补充任务和轻量确认，内容可滚动，操作区保持可达。'),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: YeknomButton.outlined(
+                key: const ValueKey('app_component_sheet_action'),
+                label: const Text('打开底部弹层'),
+                icon: const Icon(Icons.vertical_align_top_rounded),
+                onPressed: () => _showComponentSheet(context),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _showComponentSheet(BuildContext context) {
+    return showYeknomAppSheet<void>(
+      context: context,
+      builder: (sheetContext) => YeknomAppSheet(
+        title: const Text('保存到离线内容'),
+        actions: [
+          YeknomButton.text(
+            label: const Text('取消'),
+            onPressed: () => Navigator.pop(sheetContext),
+          ),
+          YeknomButton.filled(
+            label: const Text('确认保存'),
+            onPressed: () => Navigator.pop(sheetContext),
+          ),
+        ],
+        child: const Text('下载完成后可在没有网络时继续浏览；系统会在空间不足时提醒你。'),
+      ),
+    );
+  }
+}
+
+class _MobileStatesPage extends StatelessWidget {
+  const _MobileStatesPage({
     required this.experience,
     required this.onExperienceChanged,
     required this.focusModeEnabled,
@@ -582,7 +674,7 @@ class _ProfileExperiencePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return YeknomAppPage(
-      key: const ValueKey('app_profile_page'),
+      key: const ValueKey('app_states_page'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -590,33 +682,43 @@ class _ProfileExperiencePage extends StatelessWidget {
             experience: experience,
             onChanged: onExperienceChanged,
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 28),
+          const _MobilePageHeading(
+            eyebrow: 'FEEDBACK',
+            title: '状态',
+            description: '状态先说明发生了什么，再提供下一步；反馈强度应与影响范围一致。',
+          ),
+          const SizedBox(height: 32),
+          const YeknomAppSection(
+            title: Text('页面状态'),
+            description: Text('移动端优先使用就地反馈，避免每个结果都打断用户。'),
+            child: _MobileStateExamples(),
+          ),
+          const SizedBox(height: 32),
           YeknomAppSection(
-            title: const Text('预览偏好'),
-            description: const Text('设置保持触控友好，并在 Workbench/App 往返后继续保留。'),
+            title: const Text('持续状态与轻提示'),
+            description: const Text('开关表达持续偏好，Snackbar 表达当前操作的短暂结果。'),
             child: YeknomAppCard(
               child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: Icon(Icons.layers_outlined),
-                    title: Text('App Experience'),
-                    subtitle: Text('UI Kit 用户端组件预览'),
-                  ),
-                  const Divider(height: 24),
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: const Text('专注状态示例'),
-                    subtitle: const Text('保留开关状态，用于验证体验往返'),
-                    value: focusModeEnabled,
-                    onChanged: onFocusModeChanged,
+                  Material(
+                    color: Colors.transparent,
+                    child: SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: const Text('专注状态示例'),
+                      subtitle: const Text('状态在页面切换和体验模式往返后继续保留'),
+                      value: focusModeEnabled,
+                      onChanged: onFocusModeChanged,
+                    ),
                   ),
                   const Divider(height: 24),
                   Align(
-                    alignment: AlignmentDirectional.centerEnd,
-                    child: YeknomButton.filled(
-                      label: const Text('保留设置'),
-                      onPressed: () => onMessage('设置已保留在本次预览中'),
+                    alignment: AlignmentDirectional.centerStart,
+                    child: YeknomButton.outlined(
+                      label: const Text('显示轻提示'),
+                      icon: const Icon(Icons.notifications_active_outlined),
+                      onPressed: () => onMessage('内容已保存，可在离线页面查看'),
                     ),
                   ),
                 ],
@@ -624,6 +726,394 @@ class _ProfileExperiencePage extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _MobilePageHeading extends StatelessWidget {
+  const _MobilePageHeading({
+    required this.eyebrow,
+    required this.title,
+    required this.description,
+  });
+
+  final String eyebrow;
+  final String title;
+  final String description;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          eyebrow,
+          style: Theme.of(context).textTheme.labelMedium?.copyWith(
+            color: scheme.primary,
+            letterSpacing: 1.2,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(title, style: Theme.of(context).textTheme.headlineSmall),
+        const SizedBox(height: 8),
+        Text(
+          description,
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+            color: scheme.onSurfaceVariant,
+            height: 1.55,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _MobileMapTile extends StatelessWidget {
+  const _MobileMapTile({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onPressed,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return YeknomAppActionTile(
+      leading: Icon(icon),
+      title: Text(title),
+      subtitle: Text(subtitle),
+      trailing: const Icon(Icons.chevron_right_rounded),
+      onPressed: onPressed,
+    );
+  }
+}
+
+class _MobileControlsCard extends StatelessWidget {
+  const _MobileControlsCard({
+    required this.controller,
+    required this.notificationsEnabled,
+    required this.onNotificationsChanged,
+    required this.onClear,
+    required this.onSubmit,
+  });
+
+  final TextEditingController controller;
+  final bool notificationsEnabled;
+  final ValueChanged<bool> onNotificationsChanged;
+  final VoidCallback onClear;
+  final VoidCallback onSubmit;
+
+  @override
+  Widget build(BuildContext context) {
+    return YeknomAppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          YeknomTextField(
+            key: const ValueKey('app_text_field'),
+            controller: controller,
+            decoration: const InputDecoration(
+              labelText: '页面标题',
+              hintText: '例如：我的下载内容',
+              prefixIcon: Icon(Icons.edit_outlined),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Material(
+            color: Colors.transparent,
+            child: SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('完成后通知'),
+              subtitle: const Text('使用开关表达持续偏好，而不是一次性操作。'),
+              value: notificationsEnabled,
+              onChanged: onNotificationsChanged,
+            ),
+          ),
+          const SizedBox(height: 8),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final stack =
+                  constraints.maxWidth < 340 ||
+                  MediaQuery.textScalerOf(context).scale(14) >= 20;
+              final submit = YeknomButton.filled(
+                label: const Text('保存示例'),
+                icon: const Icon(Icons.check_rounded),
+                onPressed: onSubmit,
+              );
+              final clear = YeknomButton.text(
+                key: const ValueKey('app_clear_input'),
+                label: const Text('清除'),
+                onPressed: onClear,
+              );
+              if (stack) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    submit,
+                    const SizedBox(height: 8),
+                    Align(alignment: AlignmentDirectional.center, child: clear),
+                  ],
+                );
+              }
+              return Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [clear, const SizedBox(width: 12), submit],
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TouchFoundationCard extends StatelessWidget {
+  const _TouchFoundationCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Column(
+      children: [
+        _MetricRow(label: '主要按钮', value: '56 px', color: scheme.primary),
+        const SizedBox(height: 12),
+        _MetricRow(label: '最小命中区', value: '48 × 48', color: scheme.secondary),
+        const SizedBox(height: 12),
+        _MetricRow(label: '页面水平边距', value: '16–24 px', color: scheme.tertiary),
+      ],
+    );
+  }
+}
+
+class _SpacingAndRadiusCard extends StatelessWidget {
+  const _SpacingAndRadiusCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        for (final item in [
+          ('紧凑', '8 px'),
+          ('内容', '16 px'),
+          ('区块', '24 px'),
+          ('卡片', '24 px'),
+          ('弹层', '28 px'),
+        ])
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            decoration: BoxDecoration(
+              color: scheme.surfaceContainerHighest,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(item.$1, style: Theme.of(context).textTheme.labelMedium),
+                const SizedBox(height: 2),
+                Text(item.$2, style: Theme.of(context).textTheme.bodySmall),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _TypeAndColorCard extends StatelessWidget {
+  const _TypeAndColorCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('页面标题', style: Theme.of(context).textTheme.headlineSmall),
+        const SizedBox(height: 8),
+        Text(
+          '正文保持 1.5 倍行高，辅助信息不低于 13 px。',
+          style: Theme.of(context).textTheme.bodyMedium,
+        ),
+        const SizedBox(height: 16),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            _ColorPill(label: 'Primary', color: scheme.primary),
+            _ColorPill(label: 'Success', color: scheme.tertiary),
+            _ColorPill(label: 'Error', color: scheme.error),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _ColorPill extends StatelessWidget {
+  const _ColorPill({required this.label, required this.color});
+
+  final String label;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Chip(
+      avatar: CircleAvatar(backgroundColor: color, radius: 6),
+      label: Text(label),
+    );
+  }
+}
+
+class _MetricRow extends StatelessWidget {
+  const _MetricRow({
+    required this.label,
+    required this.value,
+    required this.color,
+  });
+
+  final String label;
+  final String value;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Container(
+          width: 8,
+          height: 32,
+          decoration: BoxDecoration(
+            color: color,
+            borderRadius: BorderRadius.circular(4),
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Text(label, style: Theme.of(context).textTheme.bodyMedium),
+        ),
+        Text(value, style: Theme.of(context).textTheme.titleSmall),
+      ],
+    );
+  }
+}
+
+class _MobileStateExamples extends StatelessWidget {
+  const _MobileStateExamples();
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Column(
+      children: [
+        _MobileStatusNotice(
+          key: const ValueKey('app_status_success'),
+          icon: Icons.cloud_done_outlined,
+          title: '已同步',
+          description: '最新内容已经安全保存到云端。',
+          background: scheme.tertiaryContainer,
+          foreground: scheme.onTertiaryContainer,
+        ),
+        const SizedBox(height: 12),
+        _MobileStatusNotice(
+          key: const ValueKey('app_status_permission'),
+          icon: Icons.lock_outline_rounded,
+          title: '需要权限',
+          description: '允许访问通知后，才能及时接收完成提醒。',
+          background: scheme.secondaryContainer,
+          foreground: scheme.onSecondaryContainer,
+        ),
+        const SizedBox(height: 12),
+        _MobileStatusNotice(
+          key: const ValueKey('app_status_error'),
+          icon: Icons.cloud_off_outlined,
+          title: '无法连接',
+          description: '请检查网络后重试，当前编辑内容不会丢失。',
+          background: scheme.errorContainer,
+          foreground: scheme.onErrorContainer,
+        ),
+      ],
+    );
+  }
+}
+
+class _MobileStatusNotice extends StatelessWidget {
+  const _MobileStatusNotice({
+    required this.icon,
+    required this.title,
+    required this.description,
+    required this.background,
+    required this.foreground,
+    super.key,
+  });
+
+  final IconData icon;
+  final String title;
+  final String description;
+  final Color background;
+  final Color foreground;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      container: true,
+      label: '$title，$description',
+      child: ExcludeSemantics(
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: background,
+            borderRadius: BorderRadius.circular(18),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: foreground.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Icon(icon, color: foreground, size: 23),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        color: foreground,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      description,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: foreground,
+                        height: 1.45,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -739,15 +1229,15 @@ class _FeatureCard extends StatelessWidget {
   }
 }
 
-class _AppExperienceSnapshot extends StatelessWidget {
-  const _AppExperienceSnapshot();
+class _MobileSystemSnapshot extends StatelessWidget {
+  const _MobileSystemSnapshot();
 
   @override
   Widget build(BuildContext context) {
     return Semantics(
       container: true,
-      label: 'App 体验组件概览',
-      value: '6 个专用组件，48 px 最小触控目标，2 种响应式导航',
+      label: '移动规范概览',
+      value: '4 个规范层级，48 px 最小触控目标，2 种响应式导航',
       child: ExcludeSemantics(
         child: LayoutBuilder(
           builder: (context, constraints) {
@@ -766,7 +1256,7 @@ class _AppExperienceSnapshot extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        'App 专用组件',
+                        '移动规范',
                         style: TextStyle(fontWeight: FontWeight.w700),
                       ),
                     ),
@@ -778,7 +1268,7 @@ class _AppExperienceSnapshot extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     Text(
-                      '6',
+                      '4',
                       style: TextStyle(
                         fontSize: 40,
                         height: 1,
@@ -790,7 +1280,7 @@ class _AppExperienceSnapshot extends StatelessWidget {
                     Expanded(
                       child: Padding(
                         padding: EdgeInsets.only(bottom: 3),
-                        child: Text('个核心构件'),
+                        child: Text('个规范层级'),
                       ),
                     ),
                   ],
