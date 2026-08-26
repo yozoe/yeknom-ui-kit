@@ -111,6 +111,7 @@ abstract final class YeknomTheme {
       scaffoldBackgroundColor: resolvedPalette.bench,
       canvasColor: resolvedPalette.module,
       dividerColor: resolvedPalette.border,
+      splashFactory: NoSplash.splashFactory,
       textTheme: textTheme,
       iconTheme: base.iconTheme.copyWith(
         color: resolvedPalette.muted,

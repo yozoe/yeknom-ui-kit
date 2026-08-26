@@ -1,7 +1,7 @@
 ## Unreleased
 
 - 将 UI Kit 划分为 Workbench 管理后台体验与 App 用户端体验；两者共享语义色，
-  但使用独立的页面结构、控件密度和 ThemeData。
+  但使用独立的页面结构和 ThemeData。
 - 新增 `yeknom_foundation.dart`、`yeknom_workbench.dart` 和
   `yeknom_app.dart` 三个明确入口；`yeknom_ui_kit.dart` 继续保留原有导出与
   `YeknomTheme` 兼容行为。
@@ -9,16 +9,20 @@
   `YeknomAppTheme`、`YeknomAppThemeTokens`。
 - 新增 `YeknomAppPage`、`YeknomAppHero`、`YeknomAppCard`、
   `YeknomAppSection`、`YeknomAppActionTile` 和 `YeknomAppSheet`，并在
-  Catalog 中提供 Workbench/App 双体验切换与页面预览。
+  UI Kit 中保留 App 用户端体验 API；Catalog 仅预览 Workbench。
 - 新增工作台、钴蓝、兰紫和石墨四套 `YeknomColorPreset` 颜色组合。
 - 增加黑曜、午夜和紫黑三套近黑背景颜色组合。
 - 增加一套避免纯白、纯黑表面的 `sage` 护眼颜色组合。
+- 新增低饱和暖灰、灰豆绿和陶土红构成的 `morandi` 莫兰迪颜色组合。
+- 新增近黑石墨底与功能蓝强调色构成的 `deepGraphite` 深石墨颜色组合。
 - `YeknomTheme` 支持独立组合颜色预设与浅色、深色模式，并保持原有默认配色兼容。
 - Catalog 增加颜色组合切换和即时预览。
 - Toast 未显式配置颜色时跟随当前语义色，并保留静态颜色覆盖能力。
 - 改善低强调文字对比度及短窗口下的 Catalog 侧栏滚动。
 - 新增统一风格的 `YeknomListCard`、`YeknomDropdown`、`YeknomDialog` 和
   `YeknomDialogAction`，覆盖交互状态、表单校验、响应式布局和危险操作。
+- 新增 `YeknomCheckbox`、`YeknomCheckboxTile`、`YeknomRadioGroup`、
+  `YeknomRadio` 和 `YeknomRadioTile`，补齐复选与单选表单控件。
 - 重绘 `YeknomSegmentedTabs` 为紧凑轨道式 Tab，以单一选中填充强化层级，
   并补齐悬停、焦点、禁用和横向滚动状态。
 - 重绘 `YeknomSwitch` 为紧凑状态灯式开关，并让 `YeknomSwitchTile` 复用同一

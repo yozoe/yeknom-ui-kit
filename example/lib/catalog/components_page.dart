@@ -101,16 +101,23 @@ class _SurfaceSample extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           YeknomSectionHeader(
-            icon: Icons.source_outlined,
-            title: 'Git 分支',
-            description: '选择本次构建使用的来源分支。',
-            trailing: CatalogCode('required'),
+            icon: Icons.edit_note_outlined,
+            title: '基础信息',
+            description: '用标题、说明和输入控件建立清晰的内容层级。',
+            trailing: CatalogCode('必填'),
           ),
           SizedBox(height: YeknomSpacing.lg),
+          CatalogFieldLabel('名称（必填）'),
+          SizedBox(height: YeknomSpacing.sm),
           YeknomTextField(
             decoration: InputDecoration(
-              hintText: 'release/1.4.0',
-              prefixIcon: Icon(Icons.commit_rounded),
+              labelText: '名称（必填）',
+              floatingLabelBehavior: FloatingLabelBehavior.never,
+              hintText: '例如：发布计划',
+              prefixIcon: Align(
+                alignment: Alignment(0, 0.17),
+                child: Icon(Icons.edit_outlined),
+              ),
             ),
           ),
         ],
@@ -285,15 +292,21 @@ class _InputSample extends StatefulWidget {
 
 class _InputSampleState extends State<_InputSample> {
   bool _notify = true;
+  bool _includeDebugInfo = false;
+  String _releaseScope = 'team';
 
   @override
   Widget build(BuildContext context) {
+    final palette = YeknomPalette.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        const CatalogFieldLabel('名称'),
+        const SizedBox(height: YeknomSpacing.sm),
         const YeknomTextField(
           decoration: InputDecoration(
             labelText: '名称',
+            floatingLabelBehavior: FloatingLabelBehavior.never,
             hintText: '输入预设名称',
             prefixIcon: Icon(Icons.edit_outlined),
           ),
@@ -301,10 +314,15 @@ class _InputSampleState extends State<_InputSample> {
         const SizedBox(height: YeknomSpacing.md),
         const YeknomSearchField(hintText: '搜索分支或制品', clearTooltip: '清空搜索'),
         const SizedBox(height: YeknomSpacing.md),
+        const CatalogFieldLabel('目标平台'),
+        const SizedBox(height: YeknomSpacing.sm),
         YeknomDropdown<String>(
           initialValue: 'macOS',
           decoration: const InputDecoration(
+            // Keep the native field name for assistive technology while the
+            // visible label is placed above the control.
             labelText: '目标平台',
+            floatingLabelBehavior: FloatingLabelBehavior.never,
             prefixIcon: Icon(Icons.devices_outlined),
           ),
           options: const [
@@ -312,6 +330,50 @@ class _InputSampleState extends State<_InputSample> {
             YeknomDropdownOption(value: 'Web', label: 'Web'),
           ],
           onChanged: (_) {},
+        ),
+        const SizedBox(height: YeknomSpacing.md),
+        YeknomCheckboxTile(
+          contentPadding: EdgeInsets.zero,
+          title: const Text('包含调试信息'),
+          subtitle: const Text('将诊断信息一并写入输出包。'),
+          value: _includeDebugInfo,
+          onChanged: (value) {
+            setState(() {
+              _includeDebugInfo = value ?? false;
+            });
+          },
+        ),
+        const SizedBox(height: YeknomSpacing.sm),
+        Text(
+          '发布范围',
+          style: TextStyle(
+            color: palette.trace,
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        YeknomRadioGroup<String>(
+          groupValue: _releaseScope,
+          onChanged: (value) {
+            if (value == null) return;
+            setState(() {
+              _releaseScope = value;
+            });
+          },
+          child: Column(
+            children: const [
+              _ReleaseScopeOption(
+                value: 'team',
+                title: '团队可见',
+                subtitle: '仅向当前工作区成员发布。',
+              ),
+              _ReleaseScopeOption(
+                value: 'public',
+                title: '公开发布',
+                subtitle: '所有获得链接的用户均可访问。',
+              ),
+            ],
+          ),
         ),
         const SizedBox(height: YeknomSpacing.sm),
         YeknomSwitchTile(
@@ -326,6 +388,28 @@ class _InputSampleState extends State<_InputSample> {
           },
         ),
       ],
+    );
+  }
+}
+
+class _ReleaseScopeOption extends StatelessWidget {
+  const _ReleaseScopeOption({
+    required this.value,
+    required this.title,
+    required this.subtitle,
+  });
+
+  final String value;
+  final String title;
+  final String subtitle;
+
+  @override
+  Widget build(BuildContext context) {
+    return YeknomRadioTile<String>(
+      value: value,
+      title: Text(title),
+      subtitle: Text(subtitle),
+      contentPadding: EdgeInsets.zero,
     );
   }
 }

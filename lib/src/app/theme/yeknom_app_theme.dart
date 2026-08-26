@@ -85,18 +85,12 @@ abstract final class YeknomAppTheme {
       fallback: contentInk,
       against: surface,
     );
-    final accentOnSurface = _ensureContrast(
-      preferred: resolvedPalette.active,
-      fallback: contentInk,
-      against: surfaceSoft,
-    );
     final interactiveAccent = _ensureContrastAgainstAll(
       preferred: resolvedPalette.active,
       fallback: contentInk,
       backgrounds: [surface, surfaceSoft],
       minimum: 3,
     );
-    final onInteractiveAccent = _onColor(interactiveAccent, darkColor: darkInk);
     final controlOutline = _ensureContrastAgainstAll(
       preferred: Color.alphaBlend(resolvedPalette.controlBorder, surface),
       fallback: contentInk,
@@ -148,11 +142,6 @@ abstract final class YeknomAppTheme {
       ),
       fallback: heroBackground,
       against: heroForeground,
-    );
-    final snackBarAction = _ensureContrast(
-      preferred: resolvedPalette.active,
-      fallback: heroForeground,
-      against: heroBackground,
     );
     final scheme =
         ColorScheme.fromSeed(
@@ -263,28 +252,12 @@ abstract final class YeknomAppTheme {
             fontWeight: FontWeight.w600,
           ),
         );
-    final controlShape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(tokens.controlRadius),
-    );
     final cardShape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(tokens.cardRadius),
     );
     final modalShape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(tokens.modalRadius),
     );
-    final sheetShape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(
-        top: Radius.circular(tokens.modalRadius),
-      ),
-    );
-    final menuShape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(tokens.controlRadius),
-    );
-    final restingFieldBorder = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(tokens.controlRadius),
-      borderSide: BorderSide(color: controlOutline),
-    );
-
     return base.copyWith(
       extensions: <ThemeExtension<dynamic>>[resolvedPalette, tokens],
       colorScheme: scheme,
@@ -298,8 +271,7 @@ abstract final class YeknomAppTheme {
       hoverColor: interactiveAccent.withValues(alpha: 0.07),
       highlightColor: interactiveAccent.withValues(alpha: 0.09),
       splashColor: interactiveAccent.withValues(alpha: 0.1),
-      materialTapTargetSize: MaterialTapTargetSize.padded,
-      visualDensity: VisualDensity.standard,
+      splashFactory: NoSplash.splashFactory,
       textTheme: textTheme,
       iconTheme: base.iconTheme.copyWith(color: onSurfaceVariant, size: 24),
       appBarTheme: AppBarTheme(
@@ -337,203 +309,6 @@ abstract final class YeknomAppTheme {
         contentTextStyle: textTheme.bodyMedium,
         actionsPadding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
         barrierColor: scheme.scrim.withValues(alpha: 0.48),
-      ),
-      bottomSheetTheme: BottomSheetThemeData(
-        backgroundColor: tokens.surface,
-        modalBackgroundColor: tokens.surface,
-        surfaceTintColor: Colors.transparent,
-        shadowColor: tokens.shadowColor,
-        elevation: 0,
-        modalElevation: dark ? 4 : 8,
-        modalBarrierColor: scheme.scrim.withValues(alpha: 0.48),
-        shape: sheetShape,
-        showDragHandle: true,
-        dragHandleColor: controlOutline,
-        dragHandleSize: const Size(36, 4),
-        clipBehavior: Clip.antiAlias,
-        constraints: const BoxConstraints(maxWidth: 640),
-      ),
-      inputDecorationTheme: InputDecorationTheme(
-        filled: true,
-        fillColor: tokens.surfaceSoft,
-        isDense: false,
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 17,
-        ),
-        labelStyle: textTheme.bodyMedium?.copyWith(color: onSurfaceVariant),
-        floatingLabelStyle: textTheme.bodySmall?.copyWith(
-          color: accentOnSurface,
-          fontWeight: FontWeight.w600,
-        ),
-        hintStyle: textTheme.bodyMedium?.copyWith(color: onSurfaceVariant),
-        helperStyle: textTheme.bodySmall,
-        errorStyle: textTheme.bodySmall?.copyWith(color: scheme.error),
-        prefixIconColor: onSurfaceVariant,
-        suffixIconColor: onSurfaceVariant,
-        border: restingFieldBorder,
-        enabledBorder: restingFieldBorder,
-        disabledBorder: restingFieldBorder.copyWith(
-          borderSide: BorderSide(color: controlOutline.withValues(alpha: 0.38)),
-        ),
-        focusedBorder: restingFieldBorder.copyWith(
-          borderSide: BorderSide(color: interactiveAccent, width: 1.8),
-        ),
-        errorBorder: restingFieldBorder.copyWith(
-          borderSide: BorderSide(color: scheme.error, width: 1.5),
-        ),
-        focusedErrorBorder: restingFieldBorder.copyWith(
-          borderSide: BorderSide(color: scheme.error, width: 2),
-        ),
-      ),
-      filledButtonTheme: FilledButtonThemeData(
-        style: FilledButton.styleFrom(
-          backgroundColor: interactiveAccent,
-          foregroundColor: onInteractiveAccent,
-          elevation: 0,
-          minimumSize: Size(
-            tokens.minimumTapTarget,
-            tokens.primaryButtonHeight,
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-          textStyle: textTheme.labelLarge,
-          shape: controlShape,
-        ),
-      ),
-      outlinedButtonTheme: OutlinedButtonThemeData(
-        style: OutlinedButton.styleFrom(
-          backgroundColor: tokens.surfaceSoft,
-          foregroundColor: accentOnSurface,
-          disabledForegroundColor: resolvedPalette.faint,
-          disabledBackgroundColor: tokens.surfaceSoft,
-          side: BorderSide(color: controlOutline),
-          minimumSize: Size(
-            tokens.minimumTapTarget,
-            tokens.primaryButtonHeight,
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-          textStyle: textTheme.labelLarge,
-          shape: controlShape,
-        ),
-      ),
-      textButtonTheme: TextButtonThemeData(
-        style: TextButton.styleFrom(
-          foregroundColor: accentOnSurface,
-          minimumSize: Size.square(tokens.minimumTapTarget),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          textStyle: textTheme.labelLarge,
-          shape: controlShape,
-        ),
-      ),
-      iconButtonTheme: IconButtonThemeData(
-        style: IconButton.styleFrom(
-          foregroundColor: contentInk,
-          disabledForegroundColor: resolvedPalette.faint,
-          minimumSize: Size.square(tokens.minimumTapTarget),
-          padding: const EdgeInsets.all(12),
-          shape: controlShape,
-        ),
-      ),
-      navigationBarTheme: NavigationBarThemeData(
-        height: 80,
-        backgroundColor: tokens.surface,
-        surfaceTintColor: Colors.transparent,
-        shadowColor: tokens.shadowColor,
-        elevation: dark ? 2 : 4,
-        indicatorColor: scheme.primaryContainer,
-        indicatorShape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(tokens.controlRadius - 4),
-        ),
-        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-        labelTextStyle: WidgetStateProperty.resolveWith((states) {
-          return textTheme.labelMedium?.copyWith(
-            color: states.contains(WidgetState.selected)
-                ? accentOnSurface
-                : onSurfaceVariant,
-            fontWeight: states.contains(WidgetState.selected)
-                ? FontWeight.w700
-                : FontWeight.w600,
-          );
-        }),
-        iconTheme: WidgetStateProperty.resolveWith((states) {
-          return IconThemeData(
-            color: states.contains(WidgetState.selected)
-                ? accentOnSurface
-                : onSurfaceVariant,
-            size: 24,
-          );
-        }),
-      ),
-      navigationRailTheme: NavigationRailThemeData(
-        backgroundColor: tokens.canvas,
-        elevation: 0,
-        useIndicator: true,
-        indicatorColor: scheme.primaryContainer,
-        indicatorShape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(tokens.controlRadius - 4),
-        ),
-        selectedIconTheme: IconThemeData(color: accentOnSurface, size: 24),
-        unselectedIconTheme: IconThemeData(color: onSurfaceVariant, size: 24),
-        selectedLabelTextStyle: textTheme.labelMedium?.copyWith(
-          color: accentOnSurface,
-          fontWeight: FontWeight.w700,
-        ),
-        unselectedLabelTextStyle: textTheme.labelMedium,
-        minWidth: 72,
-        minExtendedWidth: 220,
-      ),
-      listTileTheme: ListTileThemeData(
-        iconColor: onSurfaceVariant,
-        textColor: contentInk,
-        selectedColor: scheme.onPrimaryContainer,
-        selectedTileColor: scheme.primaryContainer,
-        minVerticalPadding: 14,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
-        horizontalTitleGap: 12,
-        shape: controlShape,
-      ),
-      switchTheme: SwitchThemeData(
-        materialTapTargetSize: MaterialTapTargetSize.padded,
-        thumbColor: WidgetStateProperty.resolveWith((states) {
-          if (states.contains(WidgetState.disabled)) {
-            return resolvedPalette.faint;
-          }
-          if (states.contains(WidgetState.selected)) return scheme.onPrimary;
-          return onSurfaceVariant;
-        }),
-        trackColor: WidgetStateProperty.resolveWith((states) {
-          if (states.contains(WidgetState.disabled)) {
-            return tokens.surfaceSoft;
-          }
-          if (states.contains(WidgetState.selected)) {
-            return interactiveAccent;
-          }
-          return tokens.surfaceSoft;
-        }),
-        trackOutlineColor: WidgetStateProperty.resolveWith((states) {
-          if (states.contains(WidgetState.selected)) {
-            return Colors.transparent;
-          }
-          return controlOutline;
-        }),
-      ),
-      popupMenuTheme: PopupMenuThemeData(
-        color: tokens.surface,
-        surfaceTintColor: Colors.transparent,
-        elevation: dark ? 3 : 6,
-        shadowColor: tokens.shadowColor,
-        shape: menuShape,
-      ),
-      snackBarTheme: SnackBarThemeData(
-        backgroundColor: tokens.heroBackground,
-        contentTextStyle: textTheme.bodyMedium?.copyWith(
-          color: tokens.heroForeground,
-        ),
-        actionTextColor: snackBarAction,
-        behavior: SnackBarBehavior.floating,
-        elevation: 4,
-        shape: controlShape,
-        insetPadding: const EdgeInsets.all(16),
       ),
       dividerTheme: DividerThemeData(
         color: resolvedPalette.border,

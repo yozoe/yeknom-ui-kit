@@ -8,6 +8,7 @@ export 'src/components/yeknom_info_row.dart';
 export 'src/components/yeknom_list_card.dart';
 export 'src/components/yeknom_segmented_tabs.dart';
 export 'src/components/yeknom_section_header.dart';
+export 'src/components/yeknom_selection_controls.dart';
 export 'src/components/yeknom_skeleton.dart';
 export 'src/components/yeknom_state_view.dart';
 export 'src/components/yeknom_status_badge.dart';

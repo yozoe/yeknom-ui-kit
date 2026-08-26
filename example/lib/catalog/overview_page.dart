@@ -356,9 +356,12 @@ class _ControlsSampleState extends State<_ControlsSample> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        const CatalogFieldLabel('构建分支'),
+        const SizedBox(height: YeknomSpacing.sm),
         const YeknomTextField(
           decoration: InputDecoration(
             labelText: '构建分支',
+            floatingLabelBehavior: FloatingLabelBehavior.never,
             hintText: '例如 release/1.4.0',
             prefixIcon: Icon(Icons.source_outlined),
           ),

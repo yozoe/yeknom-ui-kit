@@ -272,16 +272,6 @@ void main() {
       colorScheme.onPrimary,
     );
     expect(
-      actionTheme.style?.minimumSize?.resolve(const {}),
-      Size(tokens.minimumTapTarget, tokens.primaryButtonHeight),
-    );
-    final actionShape =
-        actionTheme.style?.shape?.resolve(const {}) as RoundedRectangleBorder;
-    expect(
-      actionShape.borderRadius,
-      BorderRadius.circular(tokens.controlRadius),
-    );
-    expect(
       tester
           .widget<CircularProgressIndicator>(
             find.descendant(
@@ -340,9 +330,6 @@ void main() {
       ),
     );
 
-    final tokens = tester
-        .element(find.byType(YeknomAppHero))
-        .yeknomAppThemeTokens;
     final filledStyle = FilledButtonTheme.of(
       tester.element(find.byKey(filledKey)),
     ).style!;
@@ -372,23 +359,6 @@ void main() {
     expect(
       textStyle.foregroundColor?.resolve(disabledStates),
       isNot(textStyle.foregroundColor?.resolve(enabledStates)),
-    );
-    expect(
-      filledStyle.minimumSize?.resolve(enabledStates),
-      Size(tokens.minimumTapTarget, tokens.primaryButtonHeight),
-    );
-    expect(
-      filledStyle.padding?.resolve(enabledStates),
-      const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-    );
-    expect(
-      (filledStyle.shape?.resolve(enabledStates) as RoundedRectangleBorder)
-          .borderRadius,
-      BorderRadius.circular(tokens.controlRadius),
-    );
-    expect(
-      outlinedStyle.minimumSize?.resolve(enabledStates),
-      Size(tokens.minimumTapTarget, tokens.primaryButtonHeight),
     );
   });
 

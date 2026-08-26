@@ -3,6 +3,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:yeknom_ui_kit/yeknom_ui_kit.dart';
 
 void main() {
+  test('themes disable Material ink splashes for every brightness', () {
+    for (final brightness in Brightness.values) {
+      final theme = YeknomTheme.build(brightness);
+
+      expect(theme.splashFactory, NoSplash.splashFactory);
+    }
+  });
+
   group('YeknomPalette', () {
     test('provides the light semantic colors', () {
       final palette = YeknomPalette.fromBrightness(Brightness.light);
@@ -169,6 +177,58 @@ void main() {
       expect(_contrast(light.module, light.trace), greaterThanOrEqualTo(7));
       expect(_contrast(dark.module, dark.trace), greaterThanOrEqualTo(7));
     });
+
+    test('morandi uses muted warm neutrals with readable semantic accents', () {
+      for (final brightness in Brightness.values) {
+        final palette = YeknomPalette.fromPreset(
+          YeknomColorPreset.morandi,
+          brightness,
+        );
+
+        expect(palette.bench, isNot(Colors.white), reason: brightness.name);
+        expect(palette.module, isNot(Colors.white), reason: brightness.name);
+        expect(palette.bench, isNot(Colors.black), reason: brightness.name);
+        expect(palette.module, isNot(Colors.black), reason: brightness.name);
+        expect(
+          _contrast(palette.trace, palette.module),
+          greaterThanOrEqualTo(7),
+          reason: '${brightness.name} primary text',
+        );
+        for (final color in [
+          palette.active,
+          palette.ack,
+          palette.fault,
+          palette.warning,
+        ]) {
+          expect(
+            _contrast(color, palette.module),
+            greaterThanOrEqualTo(3),
+            reason: '${brightness.name} semantic accent',
+          );
+        }
+      }
+    });
+
+    test(
+      'deep graphite keeps a dark graphite hierarchy and functional blue',
+      () {
+        final light = YeknomPalette.fromPreset(
+          YeknomColorPreset.deepGraphite,
+          Brightness.light,
+        );
+        final dark = YeknomPalette.fromPreset(
+          YeknomColorPreset.deepGraphite,
+          Brightness.dark,
+        );
+
+        expect(dark.bench, const Color(0xFF181919));
+        expect(dark.module, const Color(0xFF202121));
+        expect(dark.active, const Color(0xFF3276AD));
+        expect(_contrast(dark.trace, dark.module), greaterThanOrEqualTo(7));
+        expect(_contrast(dark.active, dark.module), greaterThanOrEqualTo(3));
+        expect(_contrast(light.active, light.module), greaterThanOrEqualTo(3));
+      },
+    );
 
     test('muted text meets contrast after compositing on surfaces', () {
       for (final preset in YeknomColorPreset.values) {

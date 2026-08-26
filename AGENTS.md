@@ -30,15 +30,15 @@ following workflow before handing the task back:
    If a check requires a code fix, return to step 1 and rerun the complete
    review and validation suite.
 
-5. Only after review and the complete validation suite are clean, run:
+5. Do not launch an application on the user's behalf. In particular, do not
+   run `./install_macos.sh`, because it installs and launches the Catalog,
+   unless the user explicitly asks to both install and launch it.
 
-   ```bash
-   ./install_macos.sh
-   ```
-
-6. Verify that `/Applications/Yeknom UI Kit Catalog.app` exists and that the
-   installed executable is running. Report the review result, validation
-   result, installation path, and launch verification.
+6. When the user explicitly requests both installation and launch, run
+   `./install_macos.sh`, then verify that `/Applications/Yeknom UI Kit
+   Catalog.app` exists and that its installed executable is running. Report
+   the review result, validation result, installation path, and launch
+   verification.
 
 If macOS, Flutter, permissions, or another external dependency prevents the
 installation step, report the exact blocker instead of silently skipping it.

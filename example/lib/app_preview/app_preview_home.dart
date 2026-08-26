@@ -813,15 +813,28 @@ class _MobileControlsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = YeknomPalette.of(context);
     return YeknomAppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          ExcludeSemantics(
+            child: Text(
+              '页面标题',
+              style: TextStyle(
+                color: palette.trace,
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
           YeknomTextField(
             key: const ValueKey('app_text_field'),
             controller: controller,
             decoration: const InputDecoration(
               labelText: '页面标题',
+              floatingLabelBehavior: FloatingLabelBehavior.never,
               hintText: '例如：我的下载内容',
               prefixIcon: Icon(Icons.edit_outlined),
             ),
@@ -1351,6 +1364,8 @@ extension on YeknomColorPreset {
     YeknomColorPreset.midnight => '午夜',
     YeknomColorPreset.blackberry => '紫黑',
     YeknomColorPreset.sage => '护眼',
+    YeknomColorPreset.morandi => '莫兰迪',
+    YeknomColorPreset.deepGraphite => '深石墨',
   };
 }
 

@@ -158,6 +158,31 @@ class CatalogCode extends StatelessWidget {
   }
 }
 
+/// Visible field title for catalog samples.
+///
+/// The associated input keeps its [InputDecoration.labelText] for assistive
+/// technology, so this decorative copy is excluded from the semantics tree.
+class CatalogFieldLabel extends StatelessWidget {
+  const CatalogFieldLabel(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = YeknomPalette.of(context);
+    return ExcludeSemantics(
+      child: Text(
+        text,
+        style: TextStyle(
+          color: palette.trace,
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+    );
+  }
+}
+
 class CatalogMetric extends StatelessWidget {
   const CatalogMetric({required this.value, required this.label, super.key});
 

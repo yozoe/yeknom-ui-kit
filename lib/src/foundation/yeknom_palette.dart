@@ -13,6 +13,8 @@ enum YeknomColorPreset {
   midnight,
   blackberry,
   sage,
+  morandi,
+  deepGraphite,
 }
 
 /// Semantic colors used by the Yeknom workbench visual language.
@@ -229,6 +231,50 @@ class YeknomPalette extends ThemeExtension<YeknomPalette> {
                 ack: Color(0xFF356B4C),
                 fault: Color(0xFFA85049),
                 warning: Color(0xFF86632A),
+              ),
+      YeknomColorPreset.morandi =>
+        dark
+            ? const _PaletteCore(
+                bench: Color(0xFF191A18),
+                module: Color(0xFF242522),
+                trace: Color(0xFFE6E2D9),
+                signal: Color(0xFFD0AA92),
+                active: Color(0xFF9BBAB5),
+                ack: Color(0xFF9EBB9A),
+                fault: Color(0xFFE5A1A1),
+                warning: Color(0xFFD6BA83),
+              )
+            : const _PaletteCore(
+                bench: Color(0xFFF1EFEB),
+                module: Color(0xFFFBFAF7),
+                trace: Color(0xFF29312D),
+                signal: Color(0xFF8A5F50),
+                active: Color(0xFF567B7A),
+                ack: Color(0xFF54745E),
+                fault: Color(0xFFA65258),
+                warning: Color(0xFF8A6A3B),
+              ),
+      YeknomColorPreset.deepGraphite =>
+        dark
+            ? const _PaletteCore(
+                bench: Color(0xFF181919),
+                module: Color(0xFF202121),
+                trace: Color(0xFFD7D8D6),
+                signal: Color(0xFFC6B48D),
+                active: Color(0xFF3276AD),
+                ack: Color(0xFF82B993),
+                fault: Color(0xFFD88983),
+                warning: Color(0xFFD4AE70),
+              )
+            : const _PaletteCore(
+                bench: Color(0xFFF2F3F3),
+                module: Color(0xFFFAFAF9),
+                trace: Color(0xFF202325),
+                signal: Color(0xFF826B47),
+                active: Color(0xFF246EAD),
+                ack: Color(0xFF3B7755),
+                fault: Color(0xFFB2504B),
+                warning: Color(0xFF876127),
               ),
     };
 

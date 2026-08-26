@@ -110,6 +110,7 @@ void main() {
         expect(theme.colorScheme.secondary, palette?.signal);
         expect(theme.scaffoldBackgroundColor, tokens?.canvas);
         expect(theme.cardTheme.color, tokens?.surface);
+        expect(theme.splashFactory, NoSplash.splashFactory);
         expect(tokens?.canvas, isNot(palette?.bench));
         expect(tokens?.surface, isNot(palette?.module));
         expect(tokens?.heroBackground, isNot(palette?.active));
@@ -226,47 +227,43 @@ void main() {
     expect(tokens.canvas, theme.scaffoldBackgroundColor);
   });
 
-  test('App theme uses spacious radii and independent frontend surfaces', () {
-    final theme = YeknomAppTheme.light();
-    final tokens = theme.extension<YeknomAppThemeTokens>()!;
-    final cardShape = theme.cardTheme.shape! as RoundedRectangleBorder;
-    final enabledField =
-        theme.inputDecorationTheme.enabledBorder! as OutlineInputBorder;
-    final focusedField =
-        theme.inputDecorationTheme.focusedBorder! as OutlineInputBorder;
-    final dialogShape = theme.dialogTheme.shape! as RoundedRectangleBorder;
-    final sheetShape = theme.bottomSheetTheme.shape! as RoundedRectangleBorder;
-    final filledStyle = theme.filledButtonTheme.style!;
-    final outlinedStyle = theme.outlinedButtonTheme.style!;
-    final iconStyle = theme.iconButtonTheme.style!;
+  test(
+    'App theme keeps app surfaces while using Material control defaults',
+    () {
+      final theme = YeknomAppTheme.light();
+      final tokens = theme.extension<YeknomAppThemeTokens>()!;
+      final cardShape = theme.cardTheme.shape! as RoundedRectangleBorder;
+      final dialogShape = theme.dialogTheme.shape! as RoundedRectangleBorder;
 
-    expect(cardShape.borderRadius, BorderRadius.circular(tokens.cardRadius));
-    expect(cardShape.side.style, BorderStyle.none);
-    expect(enabledField.borderRadius, BorderRadius.circular(16));
-    expect(enabledField.borderSide.style, BorderStyle.solid);
-    expect(focusedField.borderSide.width, 1.8);
-    expect(filledStyle.minimumSize?.resolve(const {}), const Size(48, 56));
-    expect(outlinedStyle.minimumSize?.resolve(const {}), const Size(48, 56));
-    expect(outlinedStyle.side?.resolve(const {})?.style, BorderStyle.solid);
-    expect(iconStyle.minimumSize?.resolve(const {}), const Size.square(48));
-    expect(theme.navigationBarTheme.height, 80);
-    expect(theme.navigationBarTheme.elevation, 4);
-    expect(theme.cardTheme.elevation, 2);
-    expect(theme.dialogTheme.elevation, 8);
-    expect(theme.popupMenuTheme.elevation, 6);
-    expect(dialogShape.borderRadius, BorderRadius.circular(tokens.modalRadius));
-    expect(dialogShape.side.style, BorderStyle.none);
-    expect(
-      sheetShape.borderRadius,
-      BorderRadius.vertical(top: Radius.circular(tokens.modalRadius)),
-    );
-    expect(tokens.canvas, isNot(theme.extension<YeknomPalette>()!.bench));
-    expect(tokens.surface, isNot(theme.extension<YeknomPalette>()!.module));
-    expect(tokens.shadowColor.a, lessThanOrEqualTo(0.12));
-    expect(theme.textTheme.displaySmall?.fontSize, 40);
-    expect(theme.textTheme.bodyLarge?.fontSize, 16);
-    expect(theme.textTheme.bodySmall?.fontSize, 13);
-  });
+      expect(cardShape.borderRadius, BorderRadius.circular(tokens.cardRadius));
+      expect(cardShape.side.style, BorderStyle.none);
+      expect(theme.inputDecorationTheme.fillColor, isNull);
+      expect(theme.filledButtonTheme.style, isNull);
+      expect(theme.outlinedButtonTheme.style, isNull);
+      expect(theme.textButtonTheme.style, isNull);
+      expect(theme.iconButtonTheme.style, isNull);
+      expect(theme.navigationBarTheme.height, isNull);
+      expect(theme.navigationRailTheme.indicatorColor, isNull);
+      expect(theme.listTileTheme.contentPadding, isNull);
+      expect(theme.switchTheme.trackColor, isNull);
+      expect(theme.bottomSheetTheme.shape, isNull);
+      expect(theme.popupMenuTheme.shape, isNull);
+      expect(theme.snackBarTheme.behavior, isNull);
+      expect(theme.cardTheme.elevation, 2);
+      expect(theme.dialogTheme.elevation, 8);
+      expect(
+        dialogShape.borderRadius,
+        BorderRadius.circular(tokens.modalRadius),
+      );
+      expect(dialogShape.side.style, BorderStyle.none);
+      expect(tokens.canvas, isNot(theme.extension<YeknomPalette>()!.bench));
+      expect(tokens.surface, isNot(theme.extension<YeknomPalette>()!.module));
+      expect(tokens.shadowColor.a, lessThanOrEqualTo(0.12));
+      expect(theme.textTheme.displaySmall?.fontSize, 40);
+      expect(theme.textTheme.bodyLarge?.fontSize, 16);
+      expect(theme.textTheme.bodySmall?.fontSize, 13);
+    },
+  );
 
   testWidgets('App token lookup and shared components work from App barrel', (
     tester,
@@ -301,7 +298,7 @@ void main() {
     expect(find.byType(TextField), findsOneWidget);
     expect(
       tester.getSize(find.byType(FilledButton)).height,
-      greaterThanOrEqualTo(56),
+      greaterThanOrEqualTo(40),
     );
     expect(tester.takeException(), isNull);
   });
@@ -331,16 +328,6 @@ void _expectThemeContrast(
     ('hero muted', tokens.heroBackground, tokens.heroMuted),
     ('hero action content', tokens.heroAction, tokens.heroForeground),
     (
-      'snackbar content',
-      theme.snackBarTheme.backgroundColor!,
-      theme.snackBarTheme.contentTextStyle!.color!,
-    ),
-    (
-      'snackbar action',
-      theme.snackBarTheme.backgroundColor!,
-      theme.snackBarTheme.actionTextColor!,
-    ),
-    (
       'tooltip content',
       (theme.tooltipTheme.decoration! as BoxDecoration).color!,
       theme.tooltipTheme.textStyle!.color!,
@@ -354,21 +341,6 @@ void _expectThemeContrast(
       reason: '$reason $role',
     );
   }
-  final outlinedForeground = theme.outlinedButtonTheme.style!.foregroundColor!
-      .resolve(const <WidgetState>{})!;
-  final textForeground = theme.textButtonTheme.style!.foregroundColor!.resolve(
-    const <WidgetState>{},
-  )!;
-  expect(
-    _contrast(tokens.surfaceSoft, outlinedForeground),
-    greaterThanOrEqualTo(4.5),
-    reason: '$reason outlined button',
-  );
-  expect(
-    _contrast(tokens.surface, textForeground),
-    greaterThanOrEqualTo(4.5),
-    reason: '$reason text button',
-  );
   expect(
     _contrast(tokens.heroBackground, tokens.heroAccent),
     greaterThanOrEqualTo(3),
@@ -383,23 +355,6 @@ void _expectThemeContrast(
     _contrast(tokens.surfaceSoft, tokens.interactiveAccent),
     greaterThanOrEqualTo(3),
     reason: '$reason interactive accent on soft surface',
-  );
-  final fieldFill = theme.inputDecorationTheme.fillColor!;
-  expect(fieldFill, tokens.surfaceSoft, reason: '$reason filled input surface');
-  final enabledField =
-      theme.inputDecorationTheme.enabledBorder! as OutlineInputBorder;
-  expect(
-    _contrast(tokens.surfaceSoft, enabledField.borderSide.color),
-    greaterThanOrEqualTo(3),
-    reason: '$reason input boundary',
-  );
-  final outlinedSide = theme.outlinedButtonTheme.style!.side!.resolve(
-    const <WidgetState>{},
-  )!;
-  expect(
-    _contrast(tokens.surfaceSoft, outlinedSide.color),
-    greaterThanOrEqualTo(3),
-    reason: '$reason outlined button boundary',
   );
 }
 

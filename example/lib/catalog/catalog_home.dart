@@ -6,28 +6,22 @@ import 'components_page.dart';
 import 'foundations_page.dart';
 import 'overview_page.dart';
 import 'states_page.dart';
-import '../experience/example_experience.dart';
-import '../experience/experience_switcher.dart';
 
 class CatalogHome extends StatelessWidget {
   const CatalogHome({
     required this.selected,
-    required this.experience,
     required this.themeMode,
     required this.colorPreset,
     required this.onSectionChanged,
-    required this.onExperienceChanged,
     required this.onThemeModeChanged,
     required this.onColorPresetChanged,
     super.key,
   });
 
   final CatalogSection selected;
-  final ExampleExperience experience;
   final ThemeMode themeMode;
   final YeknomColorPreset colorPreset;
   final ValueChanged<CatalogSection> onSectionChanged;
-  final ValueChanged<ExampleExperience> onExperienceChanged;
   final ValueChanged<ThemeMode> onThemeModeChanged;
   final ValueChanged<YeknomColorPreset> onColorPresetChanged;
 
@@ -42,22 +36,18 @@ class CatalogHome extends StatelessWidget {
             if (constraints.maxWidth >= 960) {
               return _DesktopShell(
                 selected: selected,
-                experience: experience,
                 themeMode: themeMode,
                 colorPreset: colorPreset,
                 onSectionChanged: onSectionChanged,
-                onExperienceChanged: onExperienceChanged,
                 onThemeModeChanged: onThemeModeChanged,
                 onColorPresetChanged: onColorPresetChanged,
               );
             }
             return _CompactShell(
               selected: selected,
-              experience: experience,
               themeMode: themeMode,
               colorPreset: colorPreset,
               onSectionChanged: onSectionChanged,
-              onExperienceChanged: onExperienceChanged,
               onThemeModeChanged: onThemeModeChanged,
               onColorPresetChanged: onColorPresetChanged,
             );
@@ -71,21 +61,17 @@ class CatalogHome extends StatelessWidget {
 class _DesktopShell extends StatelessWidget {
   const _DesktopShell({
     required this.selected,
-    required this.experience,
     required this.themeMode,
     required this.colorPreset,
     required this.onSectionChanged,
-    required this.onExperienceChanged,
     required this.onThemeModeChanged,
     required this.onColorPresetChanged,
   });
 
   final CatalogSection selected;
-  final ExampleExperience experience;
   final ThemeMode themeMode;
   final YeknomColorPreset colorPreset;
   final ValueChanged<CatalogSection> onSectionChanged;
-  final ValueChanged<ExampleExperience> onExperienceChanged;
   final ValueChanged<ThemeMode> onThemeModeChanged;
   final ValueChanged<YeknomColorPreset> onColorPresetChanged;
 
@@ -107,14 +93,6 @@ class _DesktopShell extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       const _BrandLockup(),
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(12, 0, 12, 14),
-                        child: ExperienceSwitcher(
-                          current: experience,
-                          onChanged: onExperienceChanged,
-                          compact: true,
-                        ),
-                      ),
                       Divider(color: palette.border),
                       const Padding(
                         padding: EdgeInsets.fromLTRB(18, 18, 18, 8),
@@ -193,21 +171,17 @@ class _DesktopShell extends StatelessWidget {
 class _CompactShell extends StatelessWidget {
   const _CompactShell({
     required this.selected,
-    required this.experience,
     required this.themeMode,
     required this.colorPreset,
     required this.onSectionChanged,
-    required this.onExperienceChanged,
     required this.onThemeModeChanged,
     required this.onColorPresetChanged,
   });
 
   final CatalogSection selected;
-  final ExampleExperience experience;
   final ThemeMode themeMode;
   final YeknomColorPreset colorPreset;
   final ValueChanged<CatalogSection> onSectionChanged;
-  final ValueChanged<ExampleExperience> onExperienceChanged;
   final ValueChanged<ThemeMode> onThemeModeChanged;
   final ValueChanged<YeknomColorPreset> onColorPresetChanged;
 
@@ -258,17 +232,6 @@ class _CompactShell extends StatelessWidget {
                 onChanged: onThemeModeChanged,
               ),
             ],
-          ),
-        ),
-        ColoredBox(
-          color: palette.module,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
-            child: ExperienceSwitcher(
-              current: experience,
-              onChanged: onExperienceChanged,
-              compact: true,
-            ),
           ),
         ),
         ColoredBox(
@@ -729,6 +692,8 @@ extension on YeknomColorPreset {
     YeknomColorPreset.midnight => '午夜',
     YeknomColorPreset.blackberry => '紫黑',
     YeknomColorPreset.sage => '护眼',
+    YeknomColorPreset.morandi => '莫兰迪',
+    YeknomColorPreset.deepGraphite => '深石墨',
   };
 }
 

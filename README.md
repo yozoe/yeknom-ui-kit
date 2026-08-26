@@ -75,9 +75,10 @@ final palette = YeknomPalette.fromPreset(
 ## 主题与颜色
 
 明暗模式与颜色组合相互独立。内置 `workbench`、`cobalt`、`orchid`、
-`graphite`、`obsidian`、`midnight`、`blackberry` 和 `sage` 八套组合，
-原有工作台配色仍是默认值。三套近黑方案使用更接近纯黑的深色表面；护眼方案
-使用暖灰绿表面，避免纯白和纯黑：
+`graphite`、`obsidian`、`midnight`、`blackberry`、`sage` 和 `morandi`
+及 `deepGraphite` 十套组合，原有工作台配色仍是默认值。近黑方案使用更接近纯黑
+的深色表面；护眼方案使用暖灰绿表面；莫兰迪方案使用低饱和暖灰、灰豆绿和
+陶土红；深石墨方案使用近黑石墨底与功能蓝强调色，避免纯白和纯黑：
 
 ```dart
 const preset = YeknomColorPreset.cobalt;
@@ -103,8 +104,8 @@ flutter pub get
 flutter run -d macos
 ```
 
-Web 预览可改用 `flutter run -d chrome`。Catalog 可以切换 Workbench/App
-体验、系统/浅色/深色主题及颜色组合，并分别展示两套页面结构和公开控件。
+Web 预览可改用 `flutter run -d chrome`。Catalog 展示 Workbench 的页面结构、
+公开控件、系统/浅色/深色主题及颜色组合。
 
 在 macOS 上构建 release、安装到 `/Applications` 并启动 Catalog：
 
@@ -140,6 +141,8 @@ YeknomStatusBadge(
 - `YeknomIconFrame`：统一尺寸和底色的图标容器。
 - `YeknomTextField` / `YeknomSearchField`：通用输入和自带清空行为的搜索输入。
 - `YeknomDropdown`：带统一字段轮廓、菜单密度和选项布局的表单下拉框。
+- `YeknomCheckbox` / `YeknomCheckboxTile`：支持独立、三态和标题说明布局的复选框。
+- `YeknomRadioGroup`、`YeknomRadio` / `YeknomRadioTile`：带原生键盘组导航的单选控件。
 - `YeknomButton` / `YeknomIconButton`：支持 filled、outlined、text 及 loading 状态。
 - `YeknomDialog` / `YeknomDialogAction`：分区式响应对话框与危险操作样式。
 - `YeknomSwitch` / `YeknomSwitchTile`：状态灯式紧凑开关与统一列表开关。
@@ -172,7 +175,7 @@ YeknomSurface(
 - `YeknomAppSection`：带标题、描述和操作的宽松内容分区。
 - `YeknomAppActionTile`：用于设置、快捷入口和下一步操作的触控行。
 - `YeknomAppSheet`：键盘感知、内容可滚动的 App Bottom Sheet。
-- `YeknomButton` 与 `YeknomTextField`：由 App Theme 调整为更大的触控尺寸。
+- `YeknomButton` 与 `YeknomTextField`：使用 Flutter Material 默认控件样式。
 - `YeknomToast`：与 Workbench 共享通知行为，并跟随当前语义色。
 
 ## Toast 通知
