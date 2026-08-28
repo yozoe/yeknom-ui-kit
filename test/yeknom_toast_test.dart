@@ -45,6 +45,31 @@ void main() {
     expect(find.text('Check input'), findsOneWidget);
   });
 
+  testWidgets('requires a close-button toast to be dismissed manually', (
+    tester,
+  ) async {
+    YeknomToast.displayDuration = const Duration(milliseconds: 50);
+    await tester.pumpWidget(
+      MaterialApp(
+        navigatorKey: YeknomToast.navigatorKey,
+        home: const Scaffold(body: SizedBox()),
+      ),
+    );
+
+    YeknomToast.show('Persistent', showCloseButton: true);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(find.text('Persistent'), findsOneWidget);
+    expect(find.byTooltip('关闭'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('关闭'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.text('Persistent'), findsNothing);
+  });
+
   testWidgets('supports default and per-call colors', (tester) async {
     const defaultColor = Color(0xFF123456);
     const overrideColor = Color(0xFF654321);
@@ -180,6 +205,66 @@ void main() {
     expect(find.text('First'), findsOneWidget);
   });
 
+  testWidgets('scales a toast while it exits instead of cropping it', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        navigatorKey: YeknomToast.navigatorKey,
+        home: const Scaffold(body: SizedBox()),
+      ),
+    );
+
+    YeknomToast.show('Exiting', showCloseButton: true);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.byTooltip('关闭'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 125));
+
+    final exitScale = tester.widget<ScaleTransition>(
+      find.ancestor(
+        of: find.text('Exiting'),
+        matching: find.byWidgetPredicate(
+          (widget) =>
+              widget is ScaleTransition &&
+              widget.alignment == Alignment.topCenter,
+        ),
+      ),
+    );
+
+    expect(exitScale.scale.value, greaterThan(0));
+    expect(exitScale.scale.value, lessThan(1));
+  });
+
+  testWidgets('does not replay retained toasts after another one dismisses', (
+    tester,
+  ) async {
+    YeknomToast.displayDuration = const Duration(milliseconds: 500);
+    await tester.pumpWidget(
+      MaterialApp(
+        navigatorKey: YeknomToast.navigatorKey,
+        home: const Scaffold(body: SizedBox()),
+      ),
+    );
+
+    YeknomToast.show('First');
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    YeknomToast.displayDuration = const Duration(seconds: 5);
+    YeknomToast.show('Second');
+    YeknomToast.show('Third');
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump();
+
+    expect(find.text('First'), findsNothing);
+    expect(_toastOpacity(tester, 'Second'), 1);
+    expect(_toastOpacity(tester, 'Third'), 1);
+  });
+
   testWidgets('Toast compatibility API shares configuration and overlay', (
     tester,
   ) async {
@@ -200,10 +285,11 @@ void main() {
       ),
     );
 
-    Toast.show('Compatible');
+    Toast.show('Compatible', showCloseButton: true);
     await tester.pump();
 
     expect(find.text('Compatible'), findsOneWidget);
+    expect(find.byTooltip('关闭'), findsOneWidget);
   });
 }
 
@@ -217,4 +303,14 @@ double _contrast(Color first, Color second) {
       ? secondLuminance
       : firstLuminance;
   return (lighter + 0.05) / (darker + 0.05);
+}
+
+double _toastOpacity(WidgetTester tester, String message) {
+  final fadeTransition = tester.widget<FadeTransition>(
+    find.ancestor(
+      of: find.text(message),
+      matching: find.byType(FadeTransition),
+    ),
+  );
+  return fadeTransition.opacity.value;
 }

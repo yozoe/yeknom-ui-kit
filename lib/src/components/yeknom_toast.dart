@@ -6,6 +6,8 @@ import '../foundation/yeknom_palette.dart';
 
 enum _ToastTone { neutral, success, warning, error }
 
+const _toastBorderRadius = BorderRadius.all(Radius.circular(8));
+
 /// Overlay-based notifications shared by Yeknom applications.
 abstract final class YeknomToast {
   static final GlobalKey<NavigatorState> navigatorKey =
@@ -63,12 +65,22 @@ abstract final class YeknomToast {
     _globalContext = context;
   }
 
-  static void show(String message, {Color? backgroundColor, Color? textColor}) {
+  /// Shows a neutral toast.
+  ///
+  /// When [showCloseButton] is true, the toast remains visible until the user
+  /// dismisses it with the close button or [clear] is called.
+  static void show(
+    String message, {
+    Color? backgroundColor,
+    Color? textColor,
+    bool showCloseButton = false,
+  }) {
     _showToast(
       message,
       tone: _ToastTone.neutral,
       backgroundColor: backgroundColor,
       textColor: textColor,
+      showCloseButton: showCloseButton,
     );
   }
 
@@ -76,12 +88,14 @@ abstract final class YeknomToast {
     String message, {
     Color? backgroundColor,
     Color? textColor,
+    bool showCloseButton = false,
   }) {
     _showToast(
       message,
       tone: _ToastTone.success,
       backgroundColor: backgroundColor,
       textColor: textColor,
+      showCloseButton: showCloseButton,
     );
   }
 
@@ -89,12 +103,14 @@ abstract final class YeknomToast {
     String message, {
     Color? backgroundColor,
     Color? textColor,
+    bool showCloseButton = false,
   }) {
     _showToast(
       message,
       tone: _ToastTone.error,
       backgroundColor: backgroundColor,
       textColor: textColor,
+      showCloseButton: showCloseButton,
     );
   }
 
@@ -102,12 +118,14 @@ abstract final class YeknomToast {
     String message, {
     Color? backgroundColor,
     Color? textColor,
+    bool showCloseButton = false,
   }) {
     _showToast(
       message,
       tone: _ToastTone.warning,
       backgroundColor: backgroundColor,
       textColor: textColor,
+      showCloseButton: showCloseButton,
     );
   }
 
@@ -116,6 +134,7 @@ abstract final class YeknomToast {
     required _ToastTone tone,
     Color? backgroundColor,
     Color? textColor,
+    required bool showCloseButton,
   }) {
     final overlayState =
         navigatorKey.currentState?.overlay ??
@@ -140,6 +159,7 @@ abstract final class YeknomToast {
       message: message,
       backgroundColor: resolvedBackgroundColor,
       textColor: resolvedTextColor,
+      showCloseButton: showCloseButton,
     );
     _activeToasts.add(toastEntry);
 
@@ -296,11 +316,17 @@ abstract final class Toast {
     YeknomToast.init(context);
   }
 
-  static void show(String message, {Color? backgroundColor, Color? textColor}) {
+  static void show(
+    String message, {
+    Color? backgroundColor,
+    Color? textColor,
+    bool showCloseButton = false,
+  }) {
     YeknomToast.show(
       message,
       backgroundColor: backgroundColor,
       textColor: textColor,
+      showCloseButton: showCloseButton,
     );
   }
 
@@ -308,11 +334,13 @@ abstract final class Toast {
     String message, {
     Color? backgroundColor,
     Color? textColor,
+    bool showCloseButton = false,
   }) {
     YeknomToast.showSuccess(
       message,
       backgroundColor: backgroundColor,
       textColor: textColor,
+      showCloseButton: showCloseButton,
     );
   }
 
@@ -320,11 +348,13 @@ abstract final class Toast {
     String message, {
     Color? backgroundColor,
     Color? textColor,
+    bool showCloseButton = false,
   }) {
     YeknomToast.showError(
       message,
       backgroundColor: backgroundColor,
       textColor: textColor,
+      showCloseButton: showCloseButton,
     );
   }
 
@@ -332,11 +362,13 @@ abstract final class Toast {
     String message, {
     Color? backgroundColor,
     Color? textColor,
+    bool showCloseButton = false,
   }) {
     YeknomToast.showWarning(
       message,
       backgroundColor: backgroundColor,
       textColor: textColor,
+      showCloseButton: showCloseButton,
     );
   }
 
@@ -351,12 +383,14 @@ class _ToastEntry {
     required this.message,
     required this.backgroundColor,
     required this.textColor,
+    required this.showCloseButton,
   });
 
   final Key key = UniqueKey();
   final String message;
   final Color backgroundColor;
   final Color textColor;
+  final bool showCloseButton;
 }
 
 class _ToastStack extends StatelessWidget {
@@ -371,25 +405,27 @@ class _ToastStack extends StatelessWidget {
       top: MediaQuery.paddingOf(context).top + 60,
       left: 0,
       right: 0,
-      child: IgnorePointer(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: YeknomToast.maxWidth),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  for (final entry in entries)
-                    _IndependentToastWidget(
-                      key: entry.key,
+      child: Center(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: YeknomToast.maxWidth),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (final entry in entries)
+                  IgnorePointer(
+                    key: entry.key,
+                    ignoring: !entry.showCloseButton,
+                    child: _IndependentToastWidget(
                       message: entry.message,
                       backgroundColor: entry.backgroundColor,
                       textColor: entry.textColor,
+                      showCloseButton: entry.showCloseButton,
                       onDismissed: () => onDismissed(entry),
                     ),
-                ],
-              ),
+                  ),
+              ],
             ),
           ),
         ),
@@ -400,16 +436,17 @@ class _ToastStack extends StatelessWidget {
 
 class _IndependentToastWidget extends StatefulWidget {
   const _IndependentToastWidget({
-    super.key,
     required this.message,
     required this.backgroundColor,
     required this.textColor,
+    required this.showCloseButton,
     required this.onDismissed,
   });
 
   final String message;
   final Color backgroundColor;
   final Color textColor;
+  final bool showCloseButton;
   final VoidCallback onDismissed;
 
   @override
@@ -442,7 +479,9 @@ class _IndependentToastWidgetState extends State<_IndependentToastWidget>
     ).animate(curve);
 
     _controller.forward();
-    _dismissTimer = Timer(YeknomToast.displayDuration, _startDismiss);
+    if (!widget.showCloseButton) {
+      _dismissTimer = Timer(YeknomToast.displayDuration, _startDismiss);
+    }
   }
 
   Future<void> _startDismiss() async {
@@ -467,7 +506,13 @@ class _IndependentToastWidgetState extends State<_IndependentToastWidget>
         child: Align(
           alignment: Alignment.topCenter,
           heightFactor: _isDismissing ? _controller.value : 1,
-          child: child,
+          child: _isDismissing
+              ? ScaleTransition(
+                  alignment: Alignment.topCenter,
+                  scale: _controller,
+                  child: child,
+                )
+              : child,
         ),
       ),
       child: Padding(
@@ -483,7 +528,7 @@ class _IndependentToastWidgetState extends State<_IndependentToastWidget>
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     color: widget.backgroundColor,
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: _toastBorderRadius,
                     boxShadow: [
                       BoxShadow(
                         color: Colors.black.withValues(alpha: 0.2),
@@ -492,17 +537,47 @@ class _IndependentToastWidgetState extends State<_IndependentToastWidget>
                       ),
                     ],
                   ),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 12,
-                    ),
-                    child: Text(
-                      widget.message,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 14, color: widget.textColor),
-                    ),
-                  ),
+                  child: widget.showCloseButton
+                      ? Row(
+                          children: [
+                            Expanded(
+                              child: Padding(
+                                padding: const EdgeInsets.only(
+                                  left: 16,
+                                  top: 12,
+                                  bottom: 12,
+                                ),
+                                child: Text(
+                                  widget.message,
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    color: widget.textColor,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            IconButton(
+                              tooltip: '关闭',
+                              color: widget.textColor,
+                              onPressed: _startDismiss,
+                              icon: const Icon(Icons.close),
+                            ),
+                          ],
+                        )
+                      : Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 12,
+                          ),
+                          child: Text(
+                            widget.message,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 14,
+                              color: widget.textColor,
+                            ),
+                          ),
+                        ),
                 ),
               ),
             ),

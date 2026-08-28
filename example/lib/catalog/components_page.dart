@@ -581,6 +581,11 @@ class _ToastSample extends StatelessWidget {
           onPressed: () => YeknomToast.showError('操作执行失败'),
           label: const Text('错误 Toast'),
         ),
+        YeknomButton.outlined(
+          onPressed: () =>
+              YeknomToast.show('此 Toast 需要手动关闭', showCloseButton: true),
+          label: const Text('可关闭 Toast'),
+        ),
       ],
     );
   }
