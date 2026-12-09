@@ -1357,15 +1357,19 @@ class _SnapshotMetric extends StatelessWidget {
 extension on YeknomColorPreset {
   String get appLabel => switch (this) {
     YeknomColorPreset.workbench => '工作台',
-    YeknomColorPreset.cobalt => '钴蓝',
-    YeknomColorPreset.orchid => '兰紫',
     YeknomColorPreset.graphite => '石墨',
     YeknomColorPreset.obsidian => '黑曜',
     YeknomColorPreset.midnight => '午夜',
-    YeknomColorPreset.blackberry => '紫黑',
     YeknomColorPreset.sage => '护眼',
     YeknomColorPreset.morandi => '莫兰迪',
-    YeknomColorPreset.deepGraphite => '深石墨',
+    YeknomColorPreset.pine => '松林',
+    YeknomColorPreset.frost => '雪境',
+    YeknomColorPreset.ink => '纸墨',
+    YeknomColorPreset.sunset => '晚霞',
+    YeknomColorPreset.matcha => '抹茶',
+    YeknomColorPreset.burgundy => '酒红',
+    YeknomColorPreset.volt => '电光',
+    YeknomColorPreset.seaSalt => '海盐',
   };
 }
 

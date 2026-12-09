@@ -271,7 +271,7 @@ void main() {
     late YeknomAppThemeTokens resolvedTokens;
     await tester.pumpWidget(
       MaterialApp(
-        theme: YeknomAppTheme.light(preset: YeknomColorPreset.orchid),
+        theme: YeknomAppTheme.light(preset: YeknomColorPreset.pine),
         home: Scaffold(
           body: Builder(
             builder: (context) {

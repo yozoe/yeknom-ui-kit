@@ -78,12 +78,10 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('color_preset_selector')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
-    final deepGraphitePreset = find.byKey(
-      const ValueKey('color_preset_deepGraphite'),
-    );
-    await tester.ensureVisible(deepGraphitePreset);
+    final seaSaltPreset = find.byKey(const ValueKey('color_preset_seaSalt'));
+    await tester.ensureVisible(seaSaltPreset);
     await tester.pump();
-    await tester.tap(deepGraphitePreset.last);
+    await tester.tap(seaSaltPreset.last);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 
@@ -91,7 +89,7 @@ void main() {
     expect(
       materialApp.theme?.extension<YeknomPalette>()?.active,
       YeknomPalette.fromPreset(
-        YeknomColorPreset.deepGraphite,
+        YeknomColorPreset.seaSalt,
         Brightness.light,
       ).active,
     );
@@ -112,7 +110,7 @@ void main() {
     expect(
       materialApp.darkTheme?.extension<YeknomPalette>()?.active,
       YeknomPalette.fromPreset(
-        YeknomColorPreset.deepGraphite,
+        YeknomColorPreset.seaSalt,
         Brightness.dark,
       ).active,
     );

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yeknom_ui_kit/yeknom_ui_kit.dart';
@@ -15,25 +17,25 @@ void main() {
     test('provides the light semantic colors', () {
       final palette = YeknomPalette.fromBrightness(Brightness.light);
 
-      expect(palette.bench, const Color(0xFFF3F7F6));
+      expect(palette.bench, const Color(0xFFF4F8F8));
       expect(palette.module, const Color(0xFFFFFFFF));
-      expect(palette.trace, const Color(0xFF172326));
-      expect(palette.signal, const Color(0xFF955811));
-      expect(palette.active, const Color(0xFF2D7787));
-      expect(palette.ack, const Color(0xFF287B54));
-      expect(palette.fault, const Color(0xFFB94F43));
+      expect(palette.trace, const Color(0xFF142023));
+      expect(palette.signal, const Color(0xFF495CC9));
+      expect(palette.active, const Color(0xFF03767B));
+      expect(palette.ack, const Color(0xFF007C45));
+      expect(palette.fault, const Color(0xFFCC2538));
     });
 
     test('provides the dark semantic colors', () {
       final palette = YeknomPalette.fromBrightness(Brightness.dark);
 
-      expect(palette.bench, const Color(0xFF12191C));
-      expect(palette.module, const Color(0xFF1B2529));
-      expect(palette.trace, const Color(0xFFDCE6E3));
-      expect(palette.signal, const Color(0xFFE6B36A));
-      expect(palette.active, const Color(0xFF78B9C7));
-      expect(palette.ack, const Color(0xFF8CC7A4));
-      expect(palette.fault, const Color(0xFFEF8F7E));
+      expect(palette.bench, const Color(0xFF0D1416));
+      expect(palette.module, const Color(0xFF161E20));
+      expect(palette.trace, const Color(0xFFE6EDED));
+      expect(palette.signal, const Color(0xFF9CABFA));
+      expect(palette.active, const Color(0xFF4AD1D1));
+      expect(palette.ack, const Color(0xFF5CD695));
+      expect(palette.fault, const Color(0xFFF8767A));
     });
 
     test('supports custom values and interpolation', () {
@@ -68,7 +70,7 @@ void main() {
       expect(darkActiveColors, hasLength(YeknomColorPreset.values.length));
     });
 
-    test('keeps the original workbench palette as the default', () {
+    test('uses the workbench palette as the default', () {
       for (final brightness in Brightness.values) {
         final defaultPalette = YeknomPalette.fromBrightness(brightness);
         final workbenchPalette = YeknomPalette.fromPreset(
@@ -107,7 +109,7 @@ void main() {
       for (final preset in [
         YeknomColorPreset.obsidian,
         YeknomColorPreset.midnight,
-        YeknomColorPreset.blackberry,
+        YeknomColorPreset.volt,
       ]) {
         final palette = YeknomPalette.fromPreset(preset, Brightness.dark);
 
@@ -139,8 +141,8 @@ void main() {
         Brightness.dark,
       );
 
-      expect(light.active, const Color(0xFF1B2228));
-      expect(dark.active, const Color(0xFF99A2A8));
+      expect(light.active, const Color(0xFF1C1E22));
+      expect(dark.active, const Color(0xFFDCDEE2));
       expect(_contrast(light.active, light.module), greaterThanOrEqualTo(4.5));
       expect(_contrast(dark.active, dark.module), greaterThanOrEqualTo(4.5));
 
@@ -209,27 +211,6 @@ void main() {
       }
     });
 
-    test(
-      'deep graphite keeps a dark graphite hierarchy and functional blue',
-      () {
-        final light = YeknomPalette.fromPreset(
-          YeknomColorPreset.deepGraphite,
-          Brightness.light,
-        );
-        final dark = YeknomPalette.fromPreset(
-          YeknomColorPreset.deepGraphite,
-          Brightness.dark,
-        );
-
-        expect(dark.bench, const Color(0xFF181919));
-        expect(dark.module, const Color(0xFF202121));
-        expect(dark.active, const Color(0xFF3276AD));
-        expect(_contrast(dark.trace, dark.module), greaterThanOrEqualTo(7));
-        expect(_contrast(dark.active, dark.module), greaterThanOrEqualTo(3));
-        expect(_contrast(light.active, light.module), greaterThanOrEqualTo(3));
-      },
-    );
-
     test('muted text meets contrast after compositing on surfaces', () {
       for (final preset in YeknomColorPreset.values) {
         for (final brightness in Brightness.values) {
@@ -242,6 +223,53 @@ void main() {
               greaterThanOrEqualTo(4.5),
               reason: '${preset.name} ${brightness.name}',
             );
+          }
+        }
+      }
+    });
+
+    test('accents and status colors are readable as text on surfaces', () {
+      for (final preset in YeknomColorPreset.values) {
+        for (final brightness in Brightness.values) {
+          final palette = YeknomPalette.fromPreset(preset, brightness);
+
+          for (final MapEntry(key: name, value: color) in _semanticColors(
+            palette,
+          ).entries) {
+            for (final surface in [palette.bench, palette.module]) {
+              expect(
+                _contrast(color, surface),
+                greaterThanOrEqualTo(4.5),
+                reason: '${preset.name} ${brightness.name} $name',
+              );
+            }
+          }
+          expect(
+            _contrast(palette.active, palette.selected),
+            greaterThanOrEqualTo(4.5),
+            reason: '${preset.name} ${brightness.name} selected item',
+          );
+        }
+      }
+    });
+
+    test('accents and status colors stay perceptually distinct', () {
+      for (final preset in YeknomColorPreset.values) {
+        for (final brightness in Brightness.values) {
+          final colors = _semanticColors(
+            YeknomPalette.fromPreset(preset, brightness),
+          ).entries.toList();
+
+          for (final (index, first) in colors.indexed) {
+            for (final second in colors.skip(index + 1)) {
+              expect(
+                _perceptualDistance(first.value, second.value),
+                greaterThanOrEqualTo(0.065),
+                reason:
+                    '${preset.name} ${brightness.name} '
+                    '${first.key}/${second.key}',
+              );
+            }
           }
         }
       }
@@ -301,6 +329,26 @@ void main() {
     expect(theme.extension<YeknomPalette>(), same(palette));
   });
 
+  test('tooltips follow the palette and stay readable', () {
+    for (final preset in YeknomColorPreset.values) {
+      for (final brightness in Brightness.values) {
+        final tooltip = YeknomTheme.build(
+          brightness,
+          preset: preset,
+        ).tooltipTheme;
+
+        expect(
+          _contrast(
+            (tooltip.decoration! as BoxDecoration).color!,
+            tooltip.textStyle!.color!,
+          ),
+          greaterThanOrEqualTo(7),
+          reason: '${preset.name} ${brightness.name}',
+        );
+      }
+    }
+  });
+
   test('theme accepts a custom palette', () {
     final custom = YeknomPalette.fromBrightness(
       Brightness.light,
@@ -317,21 +365,18 @@ void main() {
   });
 
   test('theme applies a preset and gives an explicit palette precedence', () {
-    final presetTheme = YeknomTheme.light(preset: YeknomColorPreset.orchid);
+    final presetTheme = YeknomTheme.light(preset: YeknomColorPreset.pine);
     final custom = YeknomPalette.fromBrightness(
       Brightness.light,
     ).copyWith(active: Colors.yellow);
     final customTheme = YeknomTheme.light(
-      preset: YeknomColorPreset.orchid,
+      preset: YeknomColorPreset.pine,
       palette: custom,
     );
 
     expect(
       presetTheme.extension<YeknomPalette>()?.active,
-      YeknomPalette.fromPreset(
-        YeknomColorPreset.orchid,
-        Brightness.light,
-      ).active,
+      YeknomPalette.fromPreset(YeknomColorPreset.pine, Brightness.light).active,
     );
     expect(customTheme.extension<YeknomPalette>(), same(custom));
   });
@@ -367,6 +412,41 @@ void main() {
       }
     }
   });
+}
+
+Map<String, Color> _semanticColors(YeknomPalette palette) => {
+  'signal': palette.signal,
+  'active': palette.active,
+  'ack': palette.ack,
+  'fault': palette.fault,
+  'warning': palette.warning,
+};
+
+/// Euclidean distance in OKLab, where equal steps look roughly equal.
+double _perceptualDistance(Color first, Color second) {
+  final (l1, a1, b1) = _okLab(first);
+  final (l2, a2, b2) = _okLab(second);
+  return math.sqrt(
+    math.pow(l1 - l2, 2) + math.pow(a1 - a2, 2) + math.pow(b1 - b2, 2),
+  );
+}
+
+(double, double, double) _okLab(Color color) {
+  double linear(double channel) => channel <= 0.04045
+      ? channel / 12.92
+      : math.pow((channel + 0.055) / 1.055, 2.4).toDouble();
+  double cubeRoot(double value) => math.pow(value, 1 / 3).toDouble();
+  final r = linear(color.r);
+  final g = linear(color.g);
+  final b = linear(color.b);
+  final l = cubeRoot(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  final m = cubeRoot(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  final s = cubeRoot(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  return (
+    0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s,
+    1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s,
+    0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s,
+  );
 }
 
 double _contrast(Color first, Color second) {

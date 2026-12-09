@@ -37,12 +37,12 @@ void main() {
           final actual = workbench.YeknomWorkbenchTheme.build(
             brightness,
             palette: custom,
-            preset: foundation.YeknomColorPreset.orchid,
+            preset: foundation.YeknomColorPreset.pine,
           );
           final expected = workbench.YeknomTheme.build(
             brightness,
             palette: custom,
-            preset: foundation.YeknomColorPreset.orchid,
+            preset: foundation.YeknomColorPreset.pine,
           );
 
           _expectEquivalentThemes(actual, expected);

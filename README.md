@@ -74,14 +74,32 @@ final palette = YeknomPalette.fromPreset(
 
 ## 主题与颜色
 
-明暗模式与颜色组合相互独立。内置 `workbench`、`cobalt`、`orchid`、
-`graphite`、`obsidian`、`midnight`、`blackberry`、`sage` 和 `morandi`
-及 `deepGraphite` 十套组合，原有工作台配色仍是默认值。近黑方案使用更接近纯黑
-的深色表面；护眼方案使用暖灰绿表面；莫兰迪方案使用低饱和暖灰、灰豆绿和
-陶土红；深石墨方案使用近黑石墨底与功能蓝强调色，避免纯白和纯黑：
+明暗模式与颜色组合相互独立。内置 `workbench`、`graphite`、`obsidian`、
+`midnight`、`sage`、`morandi`、`pine`、`frost`、`ink`、`sunset`、`matcha`、
+`burgundy`、`volt` 和 `seaSalt` 十四套组合，工作台配色是默认值。每套组合的表面
+只带少量色相，由一个主色和一个辅助色形成性格：
+
+- 工作台（`workbench`）：青与靛蓝。
+- 石墨（`graphite`）：石板灰与橙。
+- 黑曜（`obsidian`）：近黑的深色表面，中性黑白主色。
+- 午夜（`midnight`）：近黑的深色表面，靛蓝与青。
+- 护眼（`sage`）：柔和的浅绿表面，青绿与薰衣草紫。
+- 莫兰迪（`morandi`）：米灰表面，雾蓝与豆沙紫，状态色同样低饱和。
+- 松林（`pine`）：墨绿与湖蓝。
+- 雪境（`frost`）：蓝灰表面，冰蓝与梅红。
+- 纸墨（`ink`）：米白纸面，墨蓝与朱砂。
+- 晚霞（`sunset`）：珊瑚橙与靛紫。主色接近危险色，不建议用于以删除为主要操作的
+  工具。
+- 抹茶（`matcha`）：米色表面，茶绿与红豆。
+- 酒红（`burgundy`）：酒红与孔雀蓝。
+- 电光（`volt`）：近黑的深色表面，荧光绿与电紫；浅色下主色为橄榄绿。
+- 海盐（`seaSalt`）：海蓝与珊瑚。
+
+所有主色、辅助色和状态色在两种表面上都达到 4.5:1 的文字对比度，彼此也能清楚
+区分：
 
 ```dart
-const preset = YeknomColorPreset.cobalt;
+const preset = YeknomColorPreset.pine;
 
 MaterialApp(
   theme: YeknomAppTheme.light(preset: preset),

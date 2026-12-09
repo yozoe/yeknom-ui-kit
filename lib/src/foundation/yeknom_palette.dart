@@ -6,15 +6,19 @@ import 'package:flutter/material.dart';
 /// a light and dark palette so applications can still follow the system theme.
 enum YeknomColorPreset {
   workbench,
-  cobalt,
-  orchid,
   graphite,
   obsidian,
   midnight,
-  blackberry,
   sage,
   morandi,
-  deepGraphite,
+  pine,
+  frost,
+  ink,
+  sunset,
+  matcha,
+  burgundy,
+  volt,
+  seaSalt,
 }
 
 /// Semantic colors used by the Yeknom workbench visual language.
@@ -41,15 +45,18 @@ class YeknomPalette extends ThemeExtension<YeknomPalette> {
     required this.signalSelected,
   });
 
-  /// Builds the original Yeknom workbench palette.
+  /// Builds the default Yeknom workbench palette.
   ///
-  /// This remains the default for backwards compatibility. New code that
-  /// exposes a color preference can use [YeknomPalette.fromPreset].
+  /// New code that exposes a color preference can use [YeknomPalette.fromPreset].
   factory YeknomPalette.fromBrightness(Brightness brightness) {
     return YeknomPalette.fromPreset(YeknomColorPreset.workbench, brightness);
   }
 
   /// Builds a semantic palette from a curated color [preset].
+  ///
+  /// Surfaces carry only a trace of the preset's hue. Accents and status colors
+  /// stay readable as text (4.5:1) on both surfaces and clearly distinct from
+  /// one another; `yeknom_theme_test.dart` enforces both for every preset.
   factory YeknomPalette.fromPreset(
     YeknomColorPreset preset,
     Brightness brightness,
@@ -59,222 +66,310 @@ class YeknomPalette extends ThemeExtension<YeknomPalette> {
       YeknomColorPreset.workbench =>
         dark
             ? const _PaletteCore(
-                bench: Color(0xFF12191C),
-                module: Color(0xFF1B2529),
-                trace: Color(0xFFDCE6E3),
-                signal: Color(0xFFE6B36A),
-                active: Color(0xFF78B9C7),
-                ack: Color(0xFF8CC7A4),
-                fault: Color(0xFFEF8F7E),
-                warning: Color(0xFFE7AE72),
+                bench: Color(0xFF0D1416),
+                module: Color(0xFF161E20),
+                trace: Color(0xFFE6EDED),
+                signal: Color(0xFF9CABFA),
+                active: Color(0xFF4AD1D1),
+                ack: Color(0xFF5CD695),
+                fault: Color(0xFFF8767A),
+                warning: Color(0xFFFBB54A),
               )
             : const _PaletteCore(
-                bench: Color(0xFFF3F7F6),
+                bench: Color(0xFFF4F8F8),
                 module: Color(0xFFFFFFFF),
-                trace: Color(0xFF172326),
-                signal: Color(0xFF955811),
-                active: Color(0xFF2D7787),
-                ack: Color(0xFF287B54),
-                fault: Color(0xFFB94F43),
-                warning: Color(0xFF9A641E),
-              ),
-      YeknomColorPreset.cobalt =>
-        dark
-            ? const _PaletteCore(
-                bench: Color(0xFF111820),
-                module: Color(0xFF19232D),
-                trace: Color(0xFFDEE7F2),
-                signal: Color(0xFFE7B06A),
-                active: Color(0xFF78AAE0),
-                ack: Color(0xFF88C7A1),
-                fault: Color(0xFFED9189),
-                warning: Color(0xFFE6AD70),
-              )
-            : const _PaletteCore(
-                bench: Color(0xFFF3F6FA),
-                module: Color(0xFFFFFFFF),
-                trace: Color(0xFF17202D),
-                signal: Color(0xFF955A13),
-                active: Color(0xFF285F9E),
-                ack: Color(0xFF287A55),
-                fault: Color(0xFFB64D46),
-                warning: Color(0xFF95611D),
-              ),
-      YeknomColorPreset.orchid =>
-        dark
-            ? const _PaletteCore(
-                bench: Color(0xFF18141D),
-                module: Color(0xFF231D29),
-                trace: Color(0xFFE9E0EC),
-                signal: Color(0xFFE78DB7),
-                active: Color(0xFFB8A0E2),
-                ack: Color(0xFF8BC7A5),
-                fault: Color(0xFFEF938A),
-                warning: Color(0xFFE8B172),
-              )
-            : const _PaletteCore(
-                bench: Color(0xFFF6F3F8),
-                module: Color(0xFFFFFDFF),
-                trace: Color(0xFF261D2B),
-                signal: Color(0xFF963E6B),
-                active: Color(0xFF684BA5),
-                ack: Color(0xFF2D7957),
-                fault: Color(0xFFB64E47),
-                warning: Color(0xFF95621D),
+                trace: Color(0xFF142023),
+                signal: Color(0xFF495CC9),
+                active: Color(0xFF03767B),
+                ack: Color(0xFF007C45),
+                fault: Color(0xFFCC2538),
+                warning: Color(0xFFB65403),
               ),
       YeknomColorPreset.graphite =>
         dark
             ? const _PaletteCore(
-                bench: Color(0xFF141617),
-                module: Color(0xFF202426),
-                trace: Color(0xFFE3E7E7),
-                signal: Color(0xFFE99A77),
-                active: Color(0xFF9CBAC1),
-                ack: Color(0xFF8BC6A2),
-                fault: Color(0xFFEE9187),
-                warning: Color(0xFFE5AE70),
+                bench: Color(0xFF141516),
+                module: Color(0xFF1E1F21),
+                trace: Color(0xFFEAEBEC),
+                signal: Color(0xFFFD9156),
+                active: Color(0xFFB5CADD),
+                ack: Color(0xFF5CD695),
+                fault: Color(0xFFF67591),
+                warning: Color(0xFFEBBE42),
               )
             : const _PaletteCore(
-                bench: Color(0xFFF4F5F5),
+                bench: Color(0xFFF5F6F7),
                 module: Color(0xFFFFFFFF),
-                trace: Color(0xFF202425),
-                signal: Color(0xFF9A4B30),
-                active: Color(0xFF526B72),
-                ack: Color(0xFF2B7854),
-                fault: Color(0xFFB54E46),
-                warning: Color(0xFF93611D),
+                trace: Color(0xFF1C1E21),
+                signal: Color(0xFFBA4500),
+                active: Color(0xFF445465),
+                ack: Color(0xFF007C45),
+                fault: Color(0xFFC9235B),
+                warning: Color(0xFF9A6401),
               ),
       YeknomColorPreset.obsidian =>
         dark
             ? const _PaletteCore(
-                bench: Color(0xFF070A0B),
-                module: Color(0xFF101617),
-                trace: Color(0xFFDFE8E8),
-                signal: Color(0xFFDDAA5F),
-                active: Color(0xFF99A2A8),
-                ack: Color(0xFF82C39A),
-                fault: Color(0xFFEC8A80),
-                warning: Color(0xFFDEAA68),
+                bench: Color(0xFF050506),
+                module: Color(0xFF0D0E10),
+                trace: Color(0xFFECEDEF),
+                signal: Color(0xFFE1D0A1),
+                active: Color(0xFFDCDEE2),
+                ack: Color(0xFF5CD695),
+                fault: Color(0xFFF8767A),
+                warning: Color(0xFFFBB54A),
               )
             : const _PaletteCore(
-                bench: Color(0xFFF0F4F3),
-                module: Color(0xFFFCFEFD),
-                trace: Color(0xFF142021),
-                signal: Color(0xFF8D5813),
-                active: Color(0xFF1B2228),
-                ack: Color(0xFF277850),
-                fault: Color(0xFFB44D45),
-                warning: Color(0xFF92601C),
+                bench: Color(0xFFF6F7F7),
+                module: Color(0xFFFFFFFF),
+                trace: Color(0xFF151618),
+                signal: Color(0xFF53647D),
+                active: Color(0xFF1C1E22),
+                ack: Color(0xFF007C45),
+                fault: Color(0xFFCC2538),
+                warning: Color(0xFFB45300),
               ),
       YeknomColorPreset.midnight =>
         dark
             ? const _PaletteCore(
-                bench: Color(0xFF070A11),
-                module: Color(0xFF101621),
-                trace: Color(0xFFE2E9F5),
-                signal: Color(0xFF70C3D1),
-                active: Color(0xFF85A9EB),
-                ack: Color(0xFF82C49A),
-                fault: Color(0xFFEC8C83),
-                warning: Color(0xFFE0AC69),
+                bench: Color(0xFF04060D),
+                module: Color(0xFF0C101B),
+                trace: Color(0xFFE8EBF4),
+                signal: Color(0xFF5FD8E9),
+                active: Color(0xFF929EFE),
+                ack: Color(0xFF5CD695),
+                fault: Color(0xFFF8767A),
+                warning: Color(0xFFFBB54A),
               )
             : const _PaletteCore(
-                bench: Color(0xFFF1F4F9),
-                module: Color(0xFFFCFDFF),
-                trace: Color(0xFF151E2C),
-                signal: Color(0xFF176D7B),
-                active: Color(0xFF345F9F),
-                ack: Color(0xFF287852),
-                fault: Color(0xFFB44E47),
-                warning: Color(0xFF93611D),
-              ),
-      YeknomColorPreset.blackberry =>
-        dark
-            ? const _PaletteCore(
-                bench: Color(0xFF0B080D),
-                module: Color(0xFF151018),
-                trace: Color(0xFFEAE2EC),
-                signal: Color(0xFFE18CB5),
-                active: Color(0xFFB69AE1),
-                ack: Color(0xFF85C29C),
-                fault: Color(0xFFEC8D84),
-                warning: Color(0xFFE1AC6A),
-              )
-            : const _PaletteCore(
-                bench: Color(0xFFF5F1F6),
-                module: Color(0xFFFFFBFF),
-                trace: Color(0xFF251A29),
-                signal: Color(0xFF913D68),
-                active: Color(0xFF69479C),
-                ack: Color(0xFF2B7753),
-                fault: Color(0xFFB44E47),
-                warning: Color(0xFF93611D),
+                bench: Color(0xFFF5F6FC),
+                module: Color(0xFFFEFEFE),
+                trace: Color(0xFF1A1D2C),
+                signal: Color(0xFF057488),
+                active: Color(0xFF4B48CE),
+                ack: Color(0xFF047A45),
+                fault: Color(0xFFCB2336),
+                warning: Color(0xFFB45300),
               ),
       YeknomColorPreset.sage =>
         dark
             ? const _PaletteCore(
-                bench: Color(0xFF111610),
-                module: Color(0xFF1B2319),
-                trace: Color(0xFFD9E2D3),
-                signal: Color(0xFFD1B176),
-                active: Color(0xFF8FB7BE),
-                ack: Color(0xFF91C39C),
-                fault: Color(0xFFE49186),
-                warning: Color(0xFFDAB574),
+                bench: Color(0xFF141915),
+                module: Color(0xFF1D231E),
+                trace: Color(0xFFDBE0D7),
+                signal: Color(0xFFC8AEE0),
+                active: Color(0xFF83C9CC),
+                ack: Color(0xFF87CF8F),
+                fault: Color(0xFFEA8283),
+                warning: Color(0xFFF1B96A),
               )
             : const _PaletteCore(
-                bench: Color(0xFFE9EEE4),
-                module: Color(0xFFF5F7EF),
-                trace: Color(0xFF263128),
-                signal: Color(0xFF826238),
-                active: Color(0xFF466C72),
-                ack: Color(0xFF356B4C),
-                fault: Color(0xFFA85049),
-                warning: Color(0xFF86632A),
+                bench: Color(0xFFEEF3EB),
+                module: Color(0xFFF9FAF5),
+                trace: Color(0xFF202C24),
+                signal: Color(0xFF6F568A),
+                active: Color(0xFF20696D),
+                ack: Color(0xFF38753C),
+                fault: Color(0xFFB73B40),
+                warning: Color(0xFFA75722),
               ),
       YeknomColorPreset.morandi =>
         dark
             ? const _PaletteCore(
-                bench: Color(0xFF191A18),
-                module: Color(0xFF242522),
-                trace: Color(0xFFE6E2D9),
-                signal: Color(0xFFD0AA92),
-                active: Color(0xFF9BBAB5),
-                ack: Color(0xFF9EBB9A),
-                fault: Color(0xFFE5A1A1),
-                warning: Color(0xFFD6BA83),
+                bench: Color(0xFF1D1A16),
+                module: Color(0xFF282420),
+                trace: Color(0xFFE0DAD1),
+                signal: Color(0xFFC49EAF),
+                active: Color(0xFF8BABBF),
+                ack: Color(0xFF91B898),
+                fault: Color(0xFFD78B7F),
+                warning: Color(0xFFD4B482),
               )
             : const _PaletteCore(
-                bench: Color(0xFFF1EFEB),
-                module: Color(0xFFFBFAF7),
-                trace: Color(0xFF29312D),
-                signal: Color(0xFF8A5F50),
-                active: Color(0xFF567B7A),
-                ack: Color(0xFF54745E),
-                fault: Color(0xFFA65258),
-                warning: Color(0xFF8A6A3B),
+                bench: Color(0xFFEAE5DD),
+                module: Color(0xFFF6F3ED),
+                trace: Color(0xFF2E2822),
+                signal: Color(0xFF835A6D),
+                active: Color(0xFF4C6A7C),
+                ack: Color(0xFF4A6E51),
+                fault: Color(0xFFA04E42),
+                warning: Color(0xFF825F30),
               ),
-      YeknomColorPreset.deepGraphite =>
+      YeknomColorPreset.pine =>
         dark
             ? const _PaletteCore(
-                bench: Color(0xFF181919),
-                module: Color(0xFF202121),
-                trace: Color(0xFFD7D8D6),
-                signal: Color(0xFFC6B48D),
-                active: Color(0xFF3276AD),
-                ack: Color(0xFF82B993),
-                fault: Color(0xFFD88983),
-                warning: Color(0xFFD4AE70),
+                bench: Color(0xFF0D1411),
+                module: Color(0xFF161E1A),
+                trace: Color(0xFFE6EDE8),
+                signal: Color(0xFF9DB8F5),
+                active: Color(0xFF6FC9A4),
+                ack: Color(0xFFA6D65C),
+                fault: Color(0xFFF8767A),
+                warning: Color(0xFFFB9A4A),
               )
             : const _PaletteCore(
-                bench: Color(0xFFF2F3F3),
-                module: Color(0xFFFAFAF9),
-                trace: Color(0xFF202325),
-                signal: Color(0xFF826B47),
-                active: Color(0xFF246EAD),
-                ack: Color(0xFF3B7755),
-                fault: Color(0xFFB2504B),
-                warning: Color(0xFF876127),
+                bench: Color(0xFFF4F7F4),
+                module: Color(0xFFFFFFFF),
+                trace: Color(0xFF18211C),
+                signal: Color(0xFF3A5FB0),
+                active: Color(0xFF1B5E45),
+                ack: Color(0xFF4B7A12),
+                fault: Color(0xFFC42B3A),
+                warning: Color(0xFFB4480A),
+              ),
+      YeknomColorPreset.frost =>
+        dark
+            ? const _PaletteCore(
+                bench: Color(0xFF171D27),
+                module: Color(0xFF1E2530),
+                trace: Color(0xFFE8ECF3),
+                signal: Color(0xFFE9A3C4),
+                active: Color(0xFF8FCBEA),
+                ack: Color(0xFF98D49B),
+                fault: Color(0xFFFA8F90),
+                warning: Color(0xFFF4BE6C),
+              )
+            : const _PaletteCore(
+                bench: Color(0xFFF0F3F7),
+                module: Color(0xFFFBFCFE),
+                trace: Color(0xFF232B38),
+                signal: Color(0xFFA23E6E),
+                active: Color(0xFF34648F),
+                ack: Color(0xFF2B7550),
+                fault: Color(0xFFBE2F3C),
+                warning: Color(0xFFA9560F),
+              ),
+      YeknomColorPreset.ink =>
+        dark
+            ? const _PaletteCore(
+                bench: Color(0xFF14151A),
+                module: Color(0xFF1D1F26),
+                trace: Color(0xFFECE8DE),
+                signal: Color(0xFFFF8F6B),
+                active: Color(0xFF9DB6EC),
+                ack: Color(0xFF74CF98),
+                fault: Color(0xFFF5759A),
+                warning: Color(0xFFEBC04C),
+              )
+            : const _PaletteCore(
+                bench: Color(0xFFF6F3EC),
+                module: Color(0xFFFDFBF6),
+                trace: Color(0xFF1F2430),
+                signal: Color(0xFFB93A1E),
+                active: Color(0xFF27406F),
+                ack: Color(0xFF2F7347),
+                fault: Color(0xFFB3214F),
+                warning: Color(0xFF94600A),
+              ),
+      YeknomColorPreset.sunset =>
+        dark
+            ? const _PaletteCore(
+                bench: Color(0xFF17121A),
+                module: Color(0xFF211B25),
+                trace: Color(0xFFF2EBEF),
+                signal: Color(0xFFAFA6FA),
+                active: Color(0xFFFF8A66),
+                ack: Color(0xFF5CD695),
+                fault: Color(0xFFFA7FA9),
+                warning: Color(0xFFF2C24A),
+              )
+            : const _PaletteCore(
+                bench: Color(0xFFFBF6F5),
+                module: Color(0xFFFFFFFF),
+                trace: Color(0xFF2A1E24),
+                signal: Color(0xFF5A4FC0),
+                active: Color(0xFFC23C1C),
+                ack: Color(0xFF0B7A4B),
+                fault: Color(0xFFB81E55),
+                warning: Color(0xFF946200),
+              ),
+      YeknomColorPreset.matcha =>
+        dark
+            ? const _PaletteCore(
+                bench: Color(0xFF171A13),
+                module: Color(0xFF20241B),
+                trace: Color(0xFFE5E8DA),
+                signal: Color(0xFFE5A3B0),
+                active: Color(0xFFB9CE85),
+                ack: Color(0xFF66CDB0),
+                fault: Color(0xFFF58375),
+                warning: Color(0xFFF2B45C),
+              )
+            : const _PaletteCore(
+                bench: Color(0xFFF3F3E8),
+                module: Color(0xFFFBFBF4),
+                trace: Color(0xFF262B1E),
+                signal: Color(0xFF8E3F52),
+                active: Color(0xFF52682A),
+                ack: Color(0xFF1D7560),
+                fault: Color(0xFFBA3325),
+                warning: Color(0xFFA35A08),
+              ),
+      YeknomColorPreset.burgundy =>
+        dark
+            ? const _PaletteCore(
+                bench: Color(0xFF140E11),
+                module: Color(0xFF1E161A),
+                trace: Color(0xFFF1E9EB),
+                signal: Color(0xFF86CBDD),
+                active: Color(0xFFEE9AB4),
+                ack: Color(0xFF6FD398),
+                fault: Color(0xFFFF7D5C),
+                warning: Color(0xFFF0C050),
+              )
+            : const _PaletteCore(
+                bench: Color(0xFFF8F5F5),
+                module: Color(0xFFFFFFFF),
+                trace: Color(0xFF271A1E),
+                signal: Color(0xFF27677A),
+                active: Color(0xFF7F1F41),
+                ack: Color(0xFF22774A),
+                fault: Color(0xFFCB3517),
+                warning: Color(0xFF966000),
+              ),
+      YeknomColorPreset.volt =>
+        dark
+            ? const _PaletteCore(
+                bench: Color(0xFF08090A),
+                module: Color(0xFF121315),
+                trace: Color(0xFFEEF0EA),
+                signal: Color(0xFFB9A2FF),
+                active: Color(0xFFC8F04A),
+                ack: Color(0xFF45D6A8),
+                fault: Color(0xFFF8767A),
+                warning: Color(0xFFFFA04D),
+              )
+            : const _PaletteCore(
+                bench: Color(0xFFF6F7F3),
+                module: Color(0xFFFFFFFF),
+                trace: Color(0xFF181A14),
+                signal: Color(0xFF6B3FD0),
+                active: Color(0xFF4A6400),
+                ack: Color(0xFF007A5E),
+                fault: Color(0xFFCC2538),
+                warning: Color(0xFFB54A00),
+              ),
+      YeknomColorPreset.seaSalt =>
+        dark
+            ? const _PaletteCore(
+                bench: Color(0xFF0C151B),
+                module: Color(0xFF151F27),
+                trace: Color(0xFFE5EEF3),
+                signal: Color(0xFFFF9C8A),
+                active: Color(0xFF55C2F0),
+                ack: Color(0xFF72D596),
+                fault: Color(0xFFF57FA8),
+                warning: Color(0xFFF2C14E),
+              )
+            : const _PaletteCore(
+                bench: Color(0xFFF1F7FA),
+                module: Color(0xFFFFFFFF),
+                trace: Color(0xFF15232B),
+                signal: Color(0xFFBC3F33),
+                active: Color(0xFF07658C),
+                ack: Color(0xFF1E7A48),
+                fault: Color(0xFFB3205C),
+                warning: Color(0xFF936000),
               ),
     };
 
@@ -288,18 +383,14 @@ class YeknomPalette extends ThemeExtension<YeknomPalette> {
       ack: colors.ack,
       fault: colors.fault,
       warning: colors.warning,
-      onSignal: preset == YeknomColorPreset.workbench
-          ? dark
-                ? const Color(0xFF2A1D0D)
-                : Colors.white
-          : ThemeData.estimateBrightnessForColor(colors.signal) ==
-                Brightness.dark
+      onSignal:
+          ThemeData.estimateBrightnessForColor(colors.signal) == Brightness.dark
           ? Colors.white
           : const Color(0xFF21170E),
       muted: colors.trace.withValues(alpha: dark ? 0.62 : 0.68),
-      faint: colors.trace.withValues(alpha: dark ? 0.42 : 0.48),
-      border: colors.trace.withValues(alpha: dark ? 0.14 : 0.13),
-      controlBorder: colors.trace.withValues(alpha: dark ? 0.32 : 0.28),
+      faint: colors.trace.withValues(alpha: dark ? 0.46 : 0.52),
+      border: colors.trace.withValues(alpha: 0.1),
+      controlBorder: colors.trace.withValues(alpha: dark ? 0.24 : 0.22),
       field: Color.alphaBlend(
         colors.trace.withValues(alpha: dark ? 0.035 : 0.025),
         colors.module,

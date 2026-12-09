@@ -10,12 +10,20 @@
 - 新增 `YeknomAppPage`、`YeknomAppHero`、`YeknomAppCard`、
   `YeknomAppSection`、`YeknomAppActionTile` 和 `YeknomAppSheet`，并在
   UI Kit 中保留 App 用户端体验 API；Catalog 仅预览 Workbench。
-- 新增工作台、钴蓝、兰紫和石墨四套 `YeknomColorPreset` 颜色组合。
-- 增加黑曜、午夜和紫黑三套近黑背景颜色组合。
+- 新增工作台和石墨两套 `YeknomColorPreset` 颜色组合。
+- 增加黑曜和午夜两套近黑背景颜色组合。
 - 增加一套避免纯白、纯黑表面的 `sage` 护眼颜色组合。
-- 新增低饱和暖灰、灰豆绿和陶土红构成的 `morandi` 莫兰迪颜色组合。
-- 新增近黑石墨底与功能蓝强调色构成的 `deepGraphite` 深石墨颜色组合。
-- `YeknomTheme` 支持独立组合颜色预设与浅色、深色模式，并保持原有默认配色兼容。
+- 新增米灰、雾蓝和豆沙紫构成的 `morandi` 莫兰迪颜色组合，状态色同样低饱和。
+- 新增 `pine` 松林、`frost` 雪境、`ink` 纸墨、`sunset` 晚霞、`matcha` 抹茶、
+  `burgundy` 酒红、`volt` 电光和 `seaSalt` 海盐八套颜色组合。对 `YeknomColorPreset`
+  做穷举 `switch` 的项目需要补上这些分支。
+- **移除** `cobalt` 钴蓝、`orchid` 兰紫、`blackberry` 紫黑和 `deepGraphite` 深石墨。
+  直接引用未发布版本的项目需要改用其他组合；按名称保存配色的应用应为找不到的名称
+  提供默认值。
+- `YeknomTheme` 支持独立组合颜色预设与浅色、深色模式。
+- 重新设计全部颜色组合的深浅配色：表面更干净，强调色不再使用棕色，状态色更
+  鲜明，且彼此可区分、可作文字阅读。**默认工作台配色的色值也随之改变**；需要
+  旧配色的项目可传入自定义 `YeknomPalette`。
 - Catalog 增加颜色组合切换和即时预览。
 - 重新设计 Logo 与 Catalog 应用图标：三块组件拼成立方体，接缝构成字母 Y；旧版归档在
   `brand/archive/v4`。
