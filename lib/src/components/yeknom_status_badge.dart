@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../foundation/yeknom_palette.dart';
+import '../foundation/yeknom_tokens.dart';
 import '../foundation/yeknom_tone.dart';
 
 class YeknomStatusBadge extends StatelessWidget {
@@ -30,11 +31,11 @@ class YeknomStatusBadge extends StatelessWidget {
       label: semanticsLabel ?? label,
       excludeSemantics: true,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
         decoration: BoxDecoration(
           color: resolvedColor.withValues(alpha: 0.09),
           border: Border.all(color: resolvedColor.withValues(alpha: 0.32)),
-          borderRadius: BorderRadius.circular(9),
+          borderRadius: YeknomRadii.pill,
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -55,8 +56,8 @@ class YeknomStatusBadge extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 color: palette.trace,
-                fontSize: 10.5,
-                fontWeight: FontWeight.w700,
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ],

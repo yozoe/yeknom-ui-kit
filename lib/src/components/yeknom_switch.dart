@@ -4,8 +4,9 @@ import 'package:flutter/services.dart';
 
 import '../foundation/yeknom_palette.dart';
 import '../foundation/yeknom_tokens.dart';
+import 'yeknom_tile_subtitle.dart';
 
-/// A compact workbench switch with a semantic-color status thumb.
+/// A compact workbench switch with a filled track while it is on.
 class YeknomSwitch extends StatefulWidget {
   const YeknomSwitch({
     required this.value,
@@ -118,20 +119,17 @@ class _YeknomSwitchState extends State<YeknomSwitch> {
     final thumbSize = _pressed ? _pressedThumbSize : _restingThumbSize;
     final position = _dragPosition ?? (widget.value ? 1.0 : 0.0);
     final trackColor = widget.value
-        ? palette.selected
+        ? palette.active
         : _hovered && _enabled
         ? palette.raised
         : palette.field;
-    final trackBorder = _focused
-        ? palette.active
-        : _hovered && _enabled
-        ? palette.controlBorder
-        : palette.border;
-    final thumbColor = !_enabled
-        ? palette.faint
-        : widget.value
-        ? palette.active
-        : palette.muted;
+    final trackBorder = widget.value ? palette.active : palette.controlBorder;
+    final thumbColor = !widget.value
+        ? palette.muted
+        : ThemeData.estimateBrightnessForColor(palette.active) ==
+              Brightness.dark
+        ? Colors.white
+        : const Color(0xFF102226);
 
     final track = AnimatedContainer(
       duration: duration,
@@ -141,15 +139,13 @@ class _YeknomSwitchState extends State<YeknomSwitch> {
       padding: const EdgeInsets.all(YeknomSpacing.xxs),
       decoration: BoxDecoration(
         color: trackColor,
-        border: Border.all(color: trackBorder, width: _focused ? 1.5 : 1),
+        border: Border.all(color: trackBorder),
         borderRadius: YeknomRadii.pill,
         boxShadow: _focused
             ? [
-                BoxShadow(
-                  color: palette.active.withValues(alpha: 0.18),
-                  blurRadius: 0,
-                  spreadRadius: 2,
-                ),
+                // The gap keeps the ring visible around a filled track.
+                BoxShadow(color: palette.active, spreadRadius: 4),
+                BoxShadow(color: palette.module, spreadRadius: 2),
               ]
             : null,
       ),
@@ -278,7 +274,9 @@ class YeknomSwitchTile extends StatelessWidget {
         child: ListTile(
           enabled: enabled,
           title: title,
-          subtitle: subtitle,
+          subtitle: subtitle == null
+              ? null
+              : YeknomTileSubtitle(enabled: enabled, child: subtitle!),
           leading: leadingControl ? control : secondary,
           trailing: leadingControl ? secondary : control,
           contentPadding: contentPadding,

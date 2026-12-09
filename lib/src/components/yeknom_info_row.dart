@@ -23,9 +23,10 @@ class YeknomInfoRow extends StatelessWidget {
     final palette = YeknomPalette.of(context);
     final valueStyle = Theme.of(
       context,
-    ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w500);
+    ).textTheme.bodyMedium?.copyWith(fontSize: 13, fontWeight: FontWeight.w500);
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.baseline,
+      textBaseline: TextBaseline.alphabetic,
       children: [
         SizedBox(
           width: labelWidth,

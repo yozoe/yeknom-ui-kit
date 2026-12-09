@@ -2,6 +2,13 @@ import 'package:flutter/material.dart';
 
 import '../foundation/yeknom_palette.dart';
 import '../foundation/yeknom_tokens.dart';
+import 'yeknom_tile_subtitle.dart';
+
+// A smaller corner than any surface radius: at 18 px wide, larger corners make
+// a checkbox look like a radio button.
+const _checkboxShape = RoundedRectangleBorder(
+  borderRadius: BorderRadius.all(Radius.circular(5)),
+);
 
 /// A compact checkbox that follows the active [YeknomPalette].
 class YeknomCheckbox extends StatelessWidget {
@@ -41,7 +48,7 @@ class YeknomCheckbox extends StatelessWidget {
       fillColor: _fillColor(palette, isError: isError),
       checkColor: _checkColor(isError ? palette.fault : palette.active),
       side: _side(palette, isError: isError),
-      shape: const RoundedRectangleBorder(borderRadius: YeknomRadii.compact),
+      shape: _checkboxShape,
     );
   }
 }
@@ -80,25 +87,47 @@ class YeknomCheckboxTile extends StatelessWidget {
     final palette = YeknomPalette.of(context);
     return Material(
       color: Colors.transparent,
-      child: CheckboxListTile(
-        value: value,
-        onChanged: onChanged,
-        tristate: tristate,
-        title: title,
-        subtitle: subtitle,
-        secondary: secondary,
-        contentPadding: contentPadding,
-        dense: dense,
-        controlAffinity: controlAffinity,
-        isError: isError,
-        checkboxSemanticLabel: semanticLabel,
-        fillColor: _fillColor(palette, isError: isError),
-        checkColor: _checkColor(isError ? palette.fault : palette.active),
-        side: _side(palette, isError: isError),
-        checkboxShape: const RoundedRectangleBorder(
-          borderRadius: YeknomRadii.compact,
+      child: _TileSpacing(
+        child: CheckboxListTile(
+          value: value,
+          onChanged: onChanged,
+          tristate: tristate,
+          title: title,
+          subtitle: subtitle == null
+              ? null
+              : YeknomTileSubtitle(
+                  enabled: onChanged != null,
+                  child: subtitle!,
+                ),
+          secondary: secondary,
+          contentPadding: contentPadding,
+          dense: dense,
+          controlAffinity: controlAffinity,
+          isError: isError,
+          checkboxSemanticLabel: semanticLabel,
+          fillColor: _fillColor(palette, isError: isError),
+          checkColor: _checkColor(isError ? palette.fault : palette.active),
+          side: _side(palette, isError: isError),
+          checkboxShape: _checkboxShape,
         ),
       ),
+    );
+  }
+}
+
+/// Keeps a leading control close to its title. The whole row is tappable, so
+/// the control does not need Material's wider leading column.
+class _TileSpacing extends StatelessWidget {
+  const _TileSpacing({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTileTheme.merge(
+      minLeadingWidth: 0,
+      horizontalTitleGap: YeknomSpacing.xs,
+      child: child,
     );
   }
 }
@@ -200,19 +229,26 @@ class YeknomRadioTile<T> extends StatelessWidget {
     final palette = YeknomPalette.of(context);
     return Material(
       color: Colors.transparent,
-      child: RadioListTile<T>(
-        value: value,
-        toggleable: toggleable,
-        enabled: enabled && hasGroup,
-        title: title,
-        subtitle: subtitle,
-        secondary: secondary,
-        contentPadding: contentPadding,
-        dense: dense,
-        controlAffinity: controlAffinity,
-        fillColor: _fillColor(palette),
-        radioBackgroundColor: _backgroundColor(palette),
-        radioSide: _side(palette),
+      child: _TileSpacing(
+        child: RadioListTile<T>(
+          value: value,
+          toggleable: toggleable,
+          enabled: enabled && hasGroup,
+          title: title,
+          subtitle: subtitle == null
+              ? null
+              : YeknomTileSubtitle(
+                  enabled: enabled && hasGroup,
+                  child: subtitle!,
+                ),
+          secondary: secondary,
+          contentPadding: contentPadding,
+          dense: dense,
+          controlAffinity: controlAffinity,
+          fillColor: _fillColor(palette),
+          radioBackgroundColor: _backgroundColor(palette),
+          radioSide: _side(palette),
+        ),
       ),
     );
   }
@@ -256,6 +292,8 @@ Color _selectionOutline(YeknomPalette palette) {
   if (_contrast(preferred, palette.field) >= 3) {
     return preferred;
   }
+  final muted = Color.alphaBlend(palette.muted, palette.field);
+  if (_contrast(muted, palette.field) >= 3) return muted;
   if (_contrast(palette.trace, palette.field) >= 3) return palette.trace;
 
   return _contrast(Colors.black, palette.field) >

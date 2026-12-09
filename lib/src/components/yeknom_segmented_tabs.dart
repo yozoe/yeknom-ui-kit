@@ -71,6 +71,12 @@ class _YeknomSegmentedTabsState<T> extends State<YeknomSegmentedTabs<T>> {
     final duration = reduceMotion
         ? Duration.zero
         : const Duration(milliseconds: 150);
+    // Slightly stronger than a field, so the track also reads on the page
+    // background in light themes.
+    final trackColor = Color.alphaBlend(
+      palette.trace.withValues(alpha: 0.04),
+      palette.field,
+    );
     final selectedFill = Color.alphaBlend(
       palette.active.withValues(alpha: palette.dark ? 0.26 : 0.22),
       palette.field,
@@ -82,7 +88,7 @@ class _YeknomSegmentedTabsState<T> extends State<YeknomSegmentedTabs<T>> {
       final inherited = ambientTextStyle?.resolve(states);
       final baseWeight = inherited?.fontWeight ?? FontWeight.w600;
       return (inherited ?? const TextStyle()).copyWith(
-        fontSize: inherited?.fontSize ?? 12,
+        fontSize: inherited?.fontSize ?? 12.5,
         fontWeight: states.contains(WidgetState.selected)
             ? baseWeight.value < FontWeight.w700.value
                   ? FontWeight.w700
@@ -129,7 +135,7 @@ class _YeknomSegmentedTabsState<T> extends State<YeknomSegmentedTabs<T>> {
       minimumSize: const WidgetStatePropertyAll(Size(48, 32)),
       side: const WidgetStatePropertyAll(BorderSide.none),
       shape: const WidgetStatePropertyAll(
-        RoundedRectangleBorder(borderRadius: YeknomRadii.control),
+        RoundedRectangleBorder(borderRadius: YeknomRadii.compact),
       ),
       animationDuration: duration,
     );
@@ -150,13 +156,13 @@ class _YeknomSegmentedTabsState<T> extends State<YeknomSegmentedTabs<T>> {
     );
     final showFocusRing =
         _hasFocus && _highlightMode == FocusHighlightMode.traditional;
-    final focusRingColor = _focusRingColor(palette);
+    final focusRingColor = _focusRingColor(palette, trackColor);
     final track = AnimatedContainer(
       duration: duration,
       curve: Curves.easeOutCubic,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: palette.field,
+        color: trackColor,
         borderRadius: YeknomRadii.control,
         border: Border.all(
           color: showFocusRing ? focusRingColor : Colors.transparent,
@@ -171,7 +177,14 @@ class _YeknomSegmentedTabsState<T> extends State<YeknomSegmentedTabs<T>> {
             style: effectiveThemeStyle,
             selectedIcon: ambientTheme.selectedIcon,
           ),
-          child: segmentedButton,
+          child: CustomPaint(
+            foregroundPainter: _SegmentCornerPainter(
+              count: widget.segments.length,
+              direction: widget.direction,
+              color: trackColor,
+            ),
+            child: segmentedButton,
+          ),
         ),
       ),
     );
@@ -188,8 +201,7 @@ class _YeknomSegmentedTabsState<T> extends State<YeknomSegmentedTabs<T>> {
     );
   }
 
-  Color _focusRingColor(YeknomPalette palette) {
-    final background = palette.field;
+  Color _focusRingColor(YeknomPalette palette, Color background) {
     final active = palette.active.withValues(alpha: 1);
     if (_contrast(active, background) >= 3) return active;
 
@@ -212,5 +224,49 @@ class _YeknomSegmentedTabsState<T> extends State<YeknomSegmentedTabs<T>> {
         ? secondLuminance
         : firstLuminance;
     return (lighter + 0.05) / (darker + 0.05);
+  }
+}
+
+/// Rounds every segment by covering its corners with the track color.
+///
+/// [SegmentedButton] paints inner segments as plain rectangles and does not
+/// accept a shape per segment. It does give all segments the same size, so the
+/// corners can be located from the segment count alone.
+class _SegmentCornerPainter extends CustomPainter {
+  const _SegmentCornerPainter({
+    required this.count,
+    required this.direction,
+    required this.color,
+  });
+
+  final int count;
+  final Axis direction;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final horizontal = direction == Axis.horizontal;
+    final segment = horizontal
+        ? Size(size.width / count, size.height)
+        : Size(size.width, size.height / count);
+    final paint = Paint()..color = color;
+    for (var index = 0; index < count; index++) {
+      final origin = horizontal
+          ? Offset(segment.width * index, 0)
+          : Offset(0, segment.height * index);
+      final bounds = origin & segment;
+      canvas.drawDRRect(
+        RRect.fromRectAndRadius(bounds, Radius.zero),
+        YeknomRadii.compact.toRRect(bounds),
+        paint,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_SegmentCornerPainter oldDelegate) {
+    return oldDelegate.count != count ||
+        oldDelegate.direction != direction ||
+        oldDelegate.color != color;
   }
 }

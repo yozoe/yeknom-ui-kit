@@ -157,13 +157,15 @@ YeknomStatusBadge(
 - `YeknomInfoRow`：详情对话框中的 label/value 行。
 - `YeknomListCard`：统一选中、悬停、焦点、禁用和导航状态的列表卡片。
 - `YeknomIconFrame`：统一尺寸和底色的图标容器。
+- `YeknomField`：为输入控件提供始终可见的标签、必填标记和帮助文字，并作为其无障碍名称。
 - `YeknomTextField` / `YeknomSearchField`：通用输入和自带清空行为的搜索输入。
 - `YeknomDropdown`：带统一字段轮廓、菜单密度和选项布局的表单下拉框。
 - `YeknomCheckbox` / `YeknomCheckboxTile`：支持独立、三态和标题说明布局的复选框。
 - `YeknomRadioGroup`、`YeknomRadio` / `YeknomRadioTile`：带原生键盘组导航的单选控件。
-- `YeknomButton` / `YeknomIconButton`：支持 filled、outlined、text 及 loading 状态。
+- `YeknomButton` / `YeknomIconButton`：支持 filled、outlined、text 及 loading 状态；`YeknomButton` 可用
+  `danger: true` 标记危险操作。
 - `YeknomDialog` / `YeknomDialogAction`：分区式响应对话框与危险操作样式。
-- `YeknomSwitch` / `YeknomSwitchTile`：状态灯式紧凑开关与统一列表开关。
+- `YeknomSwitch` / `YeknomSwitchTile`：开启时轨道填充主色的紧凑开关与统一列表开关。
 - `YeknomSegmentedTabs`：带轨道、选中填充和完整桌面交互状态的分段 Tab。
 - `YeknomSkeleton` / `YeknomLoadingView`：局部骨架占位和整体加载状态。
 - `YeknomToast`：支持普通、成功、警告、错误、堆叠和独立退场动画的 Overlay 通知。

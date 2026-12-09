@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../foundation/yeknom_palette.dart';
+import '../foundation/yeknom_tokens.dart';
 
 abstract final class YeknomTheme {
   static ThemeData light({
@@ -98,11 +99,17 @@ abstract final class YeknomTheme {
           ),
         );
     final fieldBorder = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(11),
+      borderRadius: YeknomRadii.control,
       borderSide: BorderSide(color: resolvedPalette.controlBorder),
     );
-    final compactShape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(9),
+    const compactShape = RoundedRectangleBorder(
+      borderRadius: YeknomRadii.control,
+    );
+    // One height for every button, independent of the platform's density.
+    const buttonSize = Size(44, 36);
+    const buttonTextStyle = TextStyle(
+      fontSize: 13,
+      fontWeight: FontWeight.w600,
     );
 
     return base.copyWith(
@@ -171,13 +178,16 @@ abstract final class YeknomTheme {
         fillColor: resolvedPalette.field,
         isDense: true,
         contentPadding: const EdgeInsets.symmetric(
-          horizontal: 13,
-          vertical: 13,
+          horizontal: 12,
+          vertical: 12,
         ),
-        labelStyle: TextStyle(color: resolvedPalette.muted, fontSize: 12),
-        hintStyle: TextStyle(color: resolvedPalette.muted, fontSize: 12),
+        labelStyle: TextStyle(color: resolvedPalette.muted, fontSize: 13),
+        hintStyle: TextStyle(color: resolvedPalette.muted, fontSize: 13),
         prefixIconColor: resolvedPalette.muted,
         suffixIconColor: resolvedPalette.muted,
+        // Icons must not make a field taller than one without icons.
+        prefixIconConstraints: const BoxConstraints(minWidth: 40),
+        suffixIconConstraints: const BoxConstraints(minWidth: 40),
         border: fieldBorder,
         enabledBorder: fieldBorder,
         disabledBorder: fieldBorder.copyWith(
@@ -194,27 +204,54 @@ abstract final class YeknomTheme {
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
-        style: FilledButton.styleFrom(
-          elevation: 0,
-          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
-          textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
-          shape: compactShape,
-        ),
+        style:
+            FilledButton.styleFrom(
+              elevation: 0,
+              minimumSize: buttonSize,
+              visualDensity: VisualDensity.standard,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              textStyle: buttonTextStyle,
+              shape: compactShape,
+            ).copyWith(
+              side: _ButtonSide(
+                focused: BorderSide(
+                  color: resolvedPalette.trace,
+                  width: 2,
+                  strokeAlign: BorderSide.strokeAlignOutside,
+                ),
+              ),
+            ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
-        style: OutlinedButton.styleFrom(
-          side: BorderSide(color: resolvedPalette.controlBorder),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-          textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
-          shape: compactShape,
-        ),
+        style:
+            OutlinedButton.styleFrom(
+              foregroundColor: resolvedPalette.trace,
+              minimumSize: buttonSize,
+              visualDensity: VisualDensity.standard,
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              textStyle: buttonTextStyle,
+              shape: compactShape,
+            ).copyWith(
+              side: _ButtonSide(
+                resting: BorderSide(color: resolvedPalette.controlBorder),
+                disabled: BorderSide(color: resolvedPalette.border),
+                focused: BorderSide(color: resolvedPalette.active, width: 2),
+              ),
+            ),
       ),
       textButtonTheme: TextButtonThemeData(
-        style: TextButton.styleFrom(
-          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
-          textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
-          shape: compactShape,
-        ),
+        style:
+            TextButton.styleFrom(
+              minimumSize: buttonSize,
+              visualDensity: VisualDensity.standard,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              textStyle: buttonTextStyle,
+              shape: compactShape,
+            ).copyWith(
+              side: _ButtonSide(
+                focused: BorderSide(color: resolvedPalette.active, width: 2),
+              ),
+            ),
       ),
       iconButtonTheme: IconButtonThemeData(
         style: IconButton.styleFrom(
@@ -227,9 +264,9 @@ abstract final class YeknomTheme {
         style: ButtonStyle(
           visualDensity: VisualDensity.compact,
           textStyle: const WidgetStatePropertyAll(
-            TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600),
+            TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
           ),
-          shape: WidgetStatePropertyAll(compactShape),
+          shape: const WidgetStatePropertyAll(compactShape),
         ),
       ),
       switchTheme: SwitchThemeData(
@@ -263,10 +300,10 @@ abstract final class YeknomTheme {
         selectedColor: resolvedPalette.selected,
         disabledColor: resolvedPalette.field.withValues(alpha: 0.55),
         side: BorderSide(color: resolvedPalette.border),
-        labelStyle: TextStyle(color: resolvedPalette.trace, fontSize: 11.5),
+        labelStyle: TextStyle(color: resolvedPalette.trace, fontSize: 12),
         secondaryLabelStyle: TextStyle(
           color: resolvedPalette.active,
-          fontSize: 11.5,
+          fontSize: 12,
           fontWeight: FontWeight.w700,
         ),
         checkmarkColor: resolvedPalette.active,
@@ -279,7 +316,7 @@ abstract final class YeknomTheme {
         selectedTileColor: resolvedPalette.selected,
         dense: true,
         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(9)),
+        shape: compactShape,
       ),
       popupMenuTheme: PopupMenuThemeData(
         color: resolvedPalette.module,
@@ -291,10 +328,18 @@ abstract final class YeknomTheme {
       ),
       tooltipTheme: TooltipThemeData(
         decoration: BoxDecoration(
-          color: dark ? const Color(0xFF303B3F) : const Color(0xFF263235),
+          color: dark
+              ? Color.alphaBlend(
+                  resolvedPalette.trace.withValues(alpha: 0.14),
+                  resolvedPalette.module,
+                )
+              : resolvedPalette.trace,
           borderRadius: BorderRadius.circular(7),
         ),
-        textStyle: const TextStyle(color: Colors.white, fontSize: 11),
+        textStyle: TextStyle(
+          color: dark ? resolvedPalette.trace : resolvedPalette.module,
+          fontSize: 12,
+        ),
         waitDuration: const Duration(milliseconds: 450),
       ),
       progressIndicatorTheme: ProgressIndicatorThemeData(
@@ -313,4 +358,32 @@ abstract final class YeknomTheme {
       ),
     );
   }
+}
+
+/// Button border per state. Compares by value so equal themes stay equal.
+@immutable
+class _ButtonSide implements WidgetStateProperty<BorderSide?> {
+  const _ButtonSide({required this.focused, this.resting, this.disabled});
+
+  final BorderSide focused;
+  final BorderSide? resting;
+  final BorderSide? disabled;
+
+  @override
+  BorderSide? resolve(Set<WidgetState> states) {
+    if (states.contains(WidgetState.disabled)) return disabled;
+    if (states.contains(WidgetState.focused)) return focused;
+    return resting;
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is _ButtonSide &&
+        other.focused == focused &&
+        other.resting == resting &&
+        other.disabled == disabled;
+  }
+
+  @override
+  int get hashCode => Object.hash(focused, resting, disabled);
 }

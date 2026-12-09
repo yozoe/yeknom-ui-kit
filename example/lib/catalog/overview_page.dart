@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:yeknom_ui_kit/yeknom_workbench.dart';
 
@@ -5,7 +7,9 @@ import 'catalog_section.dart';
 import 'catalog_widgets.dart';
 
 class OverviewPage extends StatelessWidget {
-  const OverviewPage({super.key});
+  const OverviewPage({required this.onSectionSelected, super.key});
+
+  final ValueChanged<CatalogSection> onSectionSelected;
 
   @override
   Widget build(BuildContext context) {
@@ -13,441 +17,371 @@ class OverviewPage extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const CatalogPageHeader(section: CatalogSection.overview),
-        const _OverviewHero(),
-        const SizedBox(height: YeknomSpacing.lg),
-        const _SemanticSignalStrip(),
-        const SizedBox(height: YeknomSpacing.lg),
-        CatalogGrid(
-          children: const [
-            CatalogPanel(
-              title: '交互基线',
-              description: '使用 UI Kit 正式组件展示统一交互。',
-              icon: Icons.tune_rounded,
-              child: _ControlsSample(),
-            ),
-            CatalogPanel(
-              title: '运行状态',
-              description: '同一套语义色覆盖信息、成功、警告与失败。',
-              icon: Icons.monitor_heart_outlined,
-              child: _SystemStatusSample(),
-            ),
-          ],
-        ),
+        const _ReleaseWorkbench(),
+        const SizedBox(height: YeknomSpacing.xxl),
+        const YeknomSectionHeader(title: '继续浏览', description: '从设计基础到完整的状态反馈。'),
+        const SizedBox(height: YeknomSpacing.md),
+        _SectionLinks(onSelected: onSectionSelected),
       ],
     );
   }
 }
 
-class _OverviewHero extends StatelessWidget {
-  const _OverviewHero();
+class _SectionLinks extends StatelessWidget {
+  const _SectionLinks({required this.onSelected});
+
+  final ValueChanged<CatalogSection> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final links = [
+      for (final section in CatalogSection.values)
+        if (section != CatalogSection.overview)
+          YeknomListCard(
+            key: ValueKey('overview_link_${section.name}'),
+            leading: Icon(section.icon),
+            title: Text(section.label),
+            subtitle: Text(section.summary),
+            showChevron: true,
+            padding: const EdgeInsets.all(YeknomSpacing.lg),
+            onPressed: () => onSelected(section),
+          ),
+    ];
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth < 760) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: YeknomSpacing.sm,
+            children: links,
+          );
+        }
+        return IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: YeknomSpacing.lg,
+            children: [for (final link in links) Expanded(child: link)],
+          ),
+        );
+      },
+    );
+  }
+}
+
+enum _BuildStatus {
+  running('构建中', YeknomTone.info),
+  succeeded('已完成', YeknomTone.success),
+  expiring('需关注', YeknomTone.warning),
+  failed('失败', YeknomTone.danger);
+
+  const _BuildStatus(this.label, this.tone);
+
+  final String label;
+  final YeknomTone tone;
+}
+
+typedef _Build = ({
+  int number,
+  String branch,
+  String detail,
+  _BuildStatus status,
+});
+
+/// A small working application, so a theme can be judged as a whole instead of
+/// control by control.
+class _ReleaseWorkbench extends StatefulWidget {
+  const _ReleaseWorkbench();
+
+  @override
+  State<_ReleaseWorkbench> createState() => _ReleaseWorkbenchState();
+}
+
+class _ReleaseWorkbenchState extends State<_ReleaseWorkbench> {
+  static const _visibleBuilds = 4;
+
+  final _branch = TextEditingController(text: 'release/1.4.0');
+  Timer? _buildTimer;
+  var _environment = '预发';
+  var _notify = true;
+  String? _branchError;
+  var _builds = const <_Build>[
+    (
+      number: 482,
+      branch: 'release/1.4.0',
+      detail: '正式 · 用时 3 分 12 秒',
+      status: _BuildStatus.succeeded,
+    ),
+    (
+      number: 481,
+      branch: 'release/1.4.0',
+      detail: '正式 · 没有上传权限',
+      status: _BuildStatus.failed,
+    ),
+    (
+      number: 480,
+      branch: 'feature/search',
+      detail: '预发 · 证书 14 天后到期',
+      status: _BuildStatus.expiring,
+    ),
+    (
+      number: 479,
+      branch: 'main',
+      detail: '测试 · 用时 2 分 48 秒',
+      status: _BuildStatus.succeeded,
+    ),
+  ];
+
+  bool get _building => _buildTimer != null;
+
+  @override
+  void dispose() {
+    _buildTimer?.cancel();
+    _branch.dispose();
+    super.dispose();
+  }
+
+  void _startBuild() {
+    final branch = _branch.text.trim();
+    if (branch.isEmpty) {
+      setState(() => _branchError = '请填写要构建的分支');
+      return;
+    }
+    final environment = _environment;
+    final number = _builds.first.number + 1;
+    setState(() {
+      _branchError = null;
+      _builds = [
+        (
+          number: number,
+          branch: branch,
+          detail: '$environment · 刚刚开始',
+          status: _BuildStatus.running,
+        ),
+        ..._builds,
+      ].take(_visibleBuilds).toList();
+      _buildTimer = Timer(
+        const Duration(seconds: 2),
+        () => _finishBuild(number, branch, environment),
+      );
+    });
+  }
+
+  void _finishBuild(int number, String branch, String environment) {
+    setState(() {
+      _buildTimer = null;
+      _builds = [
+        (
+          number: number,
+          branch: branch,
+          detail: '$environment · 用时 2 秒',
+          status: _BuildStatus.succeeded,
+        ),
+        ..._builds.skip(1),
+      ];
+    });
+    if (_notify) YeknomToast.showSuccess('#$number 构建完成');
+  }
 
   @override
   Widget build(BuildContext context) {
     final palette = YeknomPalette.of(context);
+    final form = Padding(
+      padding: const EdgeInsets.all(YeknomSpacing.xl),
+      child: _buildForm(),
+    );
+    final history = Padding(
+      padding: const EdgeInsets.all(YeknomSpacing.xl),
+      child: _BuildHistory(builds: _builds),
+    );
     return YeknomSurface(
       padding: EdgeInsets.zero,
-      clipBehavior: Clip.antiAlias,
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final compact = constraints.maxWidth < 760;
-          final introduction = Padding(
-            padding: EdgeInsets.all(compact ? 22 : 30),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    const YeknomIconFrame(
-                      icon: Icons.view_quilt_outlined,
-                      size: 38,
-                      iconSize: 19,
-                    ),
-                    const SizedBox(width: YeknomSpacing.md),
-                    Expanded(
-                      child: Text(
-                        'YEKNOM / VISUAL SYSTEM',
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: palette.signal,
-                          fontFamily: 'monospace',
-                          fontSize: 10,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 1.25,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: YeknomSpacing.xl),
-                ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 620),
-                  child: Text(
-                    '把工作台视觉，\n变成可复用的系统',
-                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      fontSize: compact ? 28 : 38,
-                      height: 1.12,
-                      letterSpacing: -1.1,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: YeknomSpacing.md),
-                ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 570),
-                  child: Text(
-                    '这个 Catalog 用真实控件检查主题、状态与响应式边界。切换主题时，所有示例会同步更新。',
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: palette.muted,
-                      height: 1.55,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: YeknomSpacing.xl),
-                const Wrap(
-                  spacing: 28,
-                  runSpacing: 14,
-                  children: [
-                    CatalogMetric(value: '17', label: 'semantic tokens'),
-                    CatalogMetric(value: '15', label: 'display components'),
-                    CatalogMetric(value: '02', label: 'theme modes'),
-                  ],
-                ),
-              ],
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: YeknomSpacing.xl,
+              vertical: YeknomSpacing.lg,
             ),
-          );
-          final trace = Container(
-            width: compact ? double.infinity : 250,
-            padding: compact
-                ? const EdgeInsets.all(YeknomSpacing.lg)
-                : const EdgeInsets.symmetric(
-                    horizontal: YeknomSpacing.lg,
-                    vertical: YeknomSpacing.xxl,
-                  ),
-            decoration: BoxDecoration(
-              color: palette.raised,
-              border: Border(
-                left: compact
-                    ? BorderSide.none
-                    : BorderSide(color: palette.border),
-                top: compact
-                    ? BorderSide(color: palette.border)
-                    : BorderSide.none,
-              ),
+            child: YeknomSectionHeader(
+              icon: Icons.rocket_launch_outlined,
+              title: '发布工作台',
+              description: '示例应用，所有操作只在本页生效。',
             ),
-            child: const _ThemeTrace(),
-          );
-
-          if (compact) {
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [introduction, trace],
-            );
-          }
-          return Table(
-            columnWidths: const {
-              0: FlexColumnWidth(),
-              1: FixedColumnWidth(250),
-            },
-            children: [
-              TableRow(
+          ),
+          Divider(color: palette.border),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              if (constraints.maxWidth < 760) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    form,
+                    Divider(color: palette.border),
+                    history,
+                  ],
+                );
+              }
+              final formWidth = constraints.maxWidth * 0.42;
+              return Stack(
                 children: [
-                  TableCell(
-                    verticalAlignment: TableCellVerticalAlignment.top,
-                    child: introduction,
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SizedBox(width: formWidth, child: form),
+                      Expanded(child: history),
+                    ],
                   ),
-                  TableCell(
-                    verticalAlignment: TableCellVerticalAlignment.fill,
-                    child: trace,
+                  // Spans whichever column is taller.
+                  PositionedDirectional(
+                    start: formWidth,
+                    top: 0,
+                    bottom: 0,
+                    child: VerticalDivider(width: 1, color: palette.border),
                   ),
                 ],
-              ),
-            ],
-          );
-        },
+              );
+            },
+          ),
+        ],
       ),
     );
   }
-}
 
-class _ThemeTrace extends StatelessWidget {
-  const _ThemeTrace();
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = YeknomPalette.of(context);
-    final signals = [
-      ('ACTIVE', palette.active),
-      ('SIGNAL', palette.signal),
-      ('ACK', palette.ack),
-      ('WARNING', palette.warning),
-      ('FAULT', palette.fault),
-    ];
+  Widget _buildForm() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          'LIVE THEME TRACE',
-          style: TextStyle(
-            color: palette.muted,
-            fontFamily: 'monospace',
-            fontSize: 9.5,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 1.05,
+        const _GroupTitle('新建构建'),
+        const SizedBox(height: YeknomSpacing.lg),
+        YeknomField(
+          label: '分支',
+          child: YeknomTextField(
+            controller: _branch,
+            enabled: !_building,
+            onChanged: (_) {
+              if (_branchError != null) setState(() => _branchError = null);
+            },
+            decoration: InputDecoration(
+              hintText: '例如：release/1.4.0',
+              errorText: _branchError,
+            ),
           ),
         ),
         const SizedBox(height: YeknomSpacing.lg),
-        for (final signal in signals) ...[
-          Row(
-            children: [
-              Container(
-                width: 8,
-                height: 8,
-                decoration: BoxDecoration(
-                  color: signal.$2,
-                  shape: BoxShape.circle,
-                ),
-              ),
-              const SizedBox(width: YeknomSpacing.sm),
-              Expanded(
-                child: Text(
-                  signal.$1,
-                  style: TextStyle(
-                    color: palette.trace,
-                    fontFamily: 'monospace',
-                    fontSize: 10,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-              Text(
-                colorHex(signal.$2),
-                style: TextStyle(
-                  color: palette.muted,
-                  fontFamily: 'monospace',
-                  fontSize: 9.5,
-                ),
-              ),
-            ],
-          ),
-          if (signal != signals.last)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 10),
-              child: Divider(color: palette.border),
-            ),
-        ],
-      ],
-    );
-  }
-}
-
-class _SemanticSignalStrip extends StatelessWidget {
-  const _SemanticSignalStrip();
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = YeknomPalette.of(context);
-    final entries = [
-      ('signal', palette.signal),
-      ('active', palette.active),
-      ('ack', palette.ack),
-      ('warning', palette.warning),
-      ('fault', palette.fault),
-      ('trace', palette.trace),
-    ];
-    return YeknomSurface(
-      padding: const EdgeInsets.all(YeknomSpacing.sm),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final tiles = [
-            for (final entry in entries)
-              _SignalTile(name: entry.$1, color: entry.$2),
-          ];
-          if (constraints.maxWidth >= 850) {
-            return Row(
-              children: [
-                for (var index = 0; index < tiles.length; index++) ...[
-                  Expanded(child: tiles[index]),
-                  if (index != tiles.length - 1)
-                    const SizedBox(width: YeknomSpacing.xs),
-                ],
+        YeknomField(
+          label: '环境',
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: YeknomSegmentedTabs<String>(
+              segments: const [
+                ButtonSegment(value: '测试', label: Text('测试')),
+                ButtonSegment(value: '预发', label: Text('预发')),
+                ButtonSegment(value: '正式', label: Text('正式')),
               ],
-            );
-          }
-          return SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                for (var index = 0; index < tiles.length; index++) ...[
-                  SizedBox(width: 142, child: tiles[index]),
-                  if (index != tiles.length - 1)
-                    const SizedBox(width: YeknomSpacing.xs),
-                ],
-              ],
-            ),
-          );
-        },
-      ),
-    );
-  }
-}
-
-class _SignalTile extends StatelessWidget {
-  const _SignalTile({required this.name, required this.color});
-
-  final String name;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = YeknomPalette.of(context);
-    return Container(
-      padding: const EdgeInsets.all(YeknomSpacing.md),
-      decoration: BoxDecoration(
-        color: palette.field,
-        borderRadius: YeknomRadii.control,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            height: 4,
-            decoration: BoxDecoration(
-              color: color,
-              borderRadius: YeknomRadii.pill,
+              selected: {_environment},
+              onSelectionChanged: _building
+                  ? null
+                  : (selection) =>
+                        setState(() => _environment = selection.first),
             ),
           ),
-          const SizedBox(height: YeknomSpacing.sm),
-          Text(
-            name,
-            style: TextStyle(
-              color: palette.trace,
-              fontFamily: 'monospace',
-              fontSize: 10.5,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            colorHex(color),
-            style: TextStyle(
-              color: palette.muted,
-              fontFamily: 'monospace',
-              fontSize: 9.5,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ControlsSample extends StatefulWidget {
-  const _ControlsSample();
-
-  @override
-  State<_ControlsSample> createState() => _ControlsSampleState();
-}
-
-class _ControlsSampleState extends State<_ControlsSample> {
-  String _environment = 'Staging';
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const CatalogFieldLabel('构建分支'),
+        ),
         const SizedBox(height: YeknomSpacing.sm),
-        const YeknomTextField(
-          decoration: InputDecoration(
-            labelText: '构建分支',
-            floatingLabelBehavior: FloatingLabelBehavior.never,
-            hintText: '例如 release/1.4.0',
-            prefixIcon: Icon(Icons.source_outlined),
-          ),
+        YeknomSwitchTile(
+          contentPadding: EdgeInsets.zero,
+          value: _notify,
+          onChanged: (value) => setState(() => _notify = value),
+          title: const Text('完成后通知我'),
         ),
         const SizedBox(height: YeknomSpacing.md),
-        YeknomSegmentedTabs<String>(
-          segments: const [
-            ButtonSegment(value: 'Debug', label: Text('Debug')),
-            ButtonSegment(value: 'Staging', label: Text('Staging')),
-            ButtonSegment(value: 'Release', label: Text('Release')),
-          ],
-          selected: {_environment},
-          onSelectionChanged: (selection) {
-            setState(() {
-              _environment = selection.first;
-            });
-          },
-        ),
-        const SizedBox(height: YeknomSpacing.lg),
-        Wrap(
-          spacing: YeknomSpacing.sm,
-          runSpacing: YeknomSpacing.sm,
-          children: [
-            YeknomButton.filled(
-              onPressed: () {},
-              icon: const Icon(Icons.play_arrow_rounded, size: 17),
-              label: const Text('开始构建'),
-            ),
-            YeknomButton.outlined(
-              onPressed: () {},
-              icon: const Icon(Icons.save_outlined, size: 16),
-              label: const Text('保存预设'),
-            ),
-            YeknomButton.text(onPressed: () {}, label: const Text('重置')),
-          ],
+        YeknomButton.filled(
+          loading: _building,
+          loadingSemanticsLabel: '正在构建',
+          onPressed: _startBuild,
+          icon: const Icon(Icons.play_arrow_rounded, size: 17),
+          label: Text(_building ? '正在构建' : '开始构建'),
         ),
       ],
     );
   }
 }
 
-class _SystemStatusSample extends StatelessWidget {
-  const _SystemStatusSample();
+class _BuildHistory extends StatelessWidget {
+  const _BuildHistory({required this.builds});
+
+  final List<_Build> builds;
 
   @override
   Widget build(BuildContext context) {
     final palette = YeknomPalette.of(context);
-    final entries = [
-      ('构建服务', '响应正常', '在线', palette.ack),
-      ('制品存储', '正在同步最新制品', '同步中', palette.active),
-      ('签名证书', '14 天后到期', '需关注', palette.warning),
-    ];
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (var index = 0; index < entries.length; index++) ...[
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      entries[index].$1,
-                      style: Theme.of(context).textTheme.titleSmall,
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                      entries[index].$2,
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
-                  ],
+        const _GroupTitle('最近构建'),
+        const SizedBox(height: YeknomSpacing.sm),
+        for (final (index, build) in builds.indexed) ...[
+          if (index > 0) Divider(color: palette.border),
+          Padding(
+            key: ValueKey(build.number),
+            padding: const EdgeInsets.symmetric(vertical: YeknomSpacing.md),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text.rich(
+                        TextSpan(
+                          text: build.branch,
+                          children: [
+                            TextSpan(
+                              text: '  #${build.number}',
+                              style: TextStyle(
+                                color: palette.muted,
+                                fontWeight: FontWeight.w400,
+                              ),
+                            ),
+                          ],
+                        ),
+                        style: TextStyle(
+                          color: palette.trace,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        build.detail,
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              YeknomStatusBadge(
-                label: entries[index].$3,
-                color: entries[index].$4,
-              ),
-            ],
-          ),
-          if (index != entries.length - 1)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 13),
-              child: Divider(color: palette.border),
+                const SizedBox(width: YeknomSpacing.md),
+                YeknomStatusBadge(
+                  label: build.status.label,
+                  tone: build.status.tone,
+                ),
+              ],
             ),
+          ),
         ],
       ],
+    );
+  }
+}
+
+class _GroupTitle extends StatelessWidget {
+  const _GroupTitle(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      header: true,
+      child: Text(text, style: Theme.of(context).textTheme.titleSmall),
     );
   }
 }

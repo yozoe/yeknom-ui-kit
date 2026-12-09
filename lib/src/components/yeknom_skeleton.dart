@@ -92,8 +92,12 @@ class _YeknomSkeletonState extends State<YeknomSkeleton>
   @override
   Widget build(BuildContext context) {
     final palette = YeknomPalette.of(context);
-    final base = palette.field;
-    final highlight = palette.raised;
+    // Derived from the text color so placeholders stay visible on every
+    // surface, including near-black ones.
+    final base = palette.trace.withValues(alpha: palette.dark ? 0.1 : 0.09);
+    final highlight = palette.trace.withValues(
+      alpha: palette.dark ? 0.19 : 0.04,
+    );
     final skeleton = AnimatedBuilder(
       animation: _controller,
       builder: (context, child) {

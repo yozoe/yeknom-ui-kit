@@ -50,16 +50,16 @@ class CatalogPageHeader extends StatelessWidget {
 class CatalogPanel extends StatelessWidget {
   const CatalogPanel({
     required this.title,
-    required this.icon,
     required this.child,
     super.key,
+    this.icon,
     this.description,
     this.trailing,
     this.padding = const EdgeInsets.all(YeknomSpacing.lg),
   });
 
   final String title;
-  final IconData icon;
+  final IconData? icon;
   final String? description;
   final Widget child;
   final Widget? trailing;
@@ -98,15 +98,19 @@ class CatalogPanel extends StatelessWidget {
   }
 }
 
-class CatalogGrid extends StatelessWidget {
-  const CatalogGrid({
-    required this.children,
+/// Two independent columns, so a short panel never leaves a gap beside a tall
+/// one. Narrow layouts stack [start] before [end].
+class CatalogColumns extends StatelessWidget {
+  const CatalogColumns({
+    required this.start,
+    required this.end,
     super.key,
     this.breakpoint = 760,
     this.gap = YeknomSpacing.lg,
   });
 
-  final List<Widget> children;
+  final List<Widget> start;
+  final List<Widget> end;
   final double breakpoint;
   final double gap;
 
@@ -114,18 +118,51 @@ class CatalogGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final columns = constraints.maxWidth >= breakpoint ? 2 : 1;
-        final itemWidth =
-            (constraints.maxWidth - (columns - 1) * gap) / columns;
-        return Wrap(
-          spacing: gap,
-          runSpacing: gap,
+        if (constraints.maxWidth < breakpoint) {
+          return _stack([...start, ...end]);
+        }
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            for (final child in children)
-              SizedBox(width: itemWidth, child: child),
+            Expanded(child: _stack(start)),
+            SizedBox(width: gap),
+            Expanded(child: _stack(end)),
           ],
         );
       },
+    );
+  }
+
+  Widget _stack(List<Widget> children) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final (index, child) in children.indexed) ...[
+          if (index > 0) SizedBox(height: gap),
+          child,
+        ],
+      ],
+    );
+  }
+}
+
+/// Names one variant or state inside a component panel.
+class CatalogExample extends StatelessWidget {
+  const CatalogExample({required this.label, required this.child, super.key});
+
+  final String label;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = YeknomPalette.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(label, style: TextStyle(color: palette.muted, fontSize: 12)),
+        const SizedBox(height: YeknomSpacing.sm),
+        child,
+      ],
     );
   }
 }
@@ -147,76 +184,10 @@ class CatalogCode extends StatelessWidget {
       ),
       child: Text(
         text,
-        style: TextStyle(
+        style: YeknomTypography.mono.copyWith(
           color: palette.muted,
-          fontFamily: 'monospace',
-          fontSize: 10,
-          fontWeight: FontWeight.w600,
+          fontSize: 11,
         ),
-      ),
-    );
-  }
-}
-
-/// Visible field title for catalog samples.
-///
-/// The associated input keeps its [InputDecoration.labelText] for assistive
-/// technology, so this decorative copy is excluded from the semantics tree.
-class CatalogFieldLabel extends StatelessWidget {
-  const CatalogFieldLabel(this.text, {super.key});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = YeknomPalette.of(context);
-    return ExcludeSemantics(
-      child: Text(
-        text,
-        style: TextStyle(
-          color: palette.trace,
-          fontSize: 12,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-    );
-  }
-}
-
-class CatalogMetric extends StatelessWidget {
-  const CatalogMetric({required this.value, required this.label, super.key});
-
-  final String value;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = YeknomPalette.of(context);
-    return ConstrainedBox(
-      constraints: const BoxConstraints(minWidth: 92),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            value,
-            style: TextStyle(
-              color: palette.trace,
-              fontFamily: 'monospace',
-              fontSize: 20,
-              fontWeight: FontWeight.w700,
-              letterSpacing: -0.5,
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            label,
-            style: TextStyle(
-              color: palette.muted,
-              fontSize: 10.5,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ],
       ),
     );
   }
@@ -233,4 +204,21 @@ String colorTokenValue(Color color) {
   if (alpha == 0xFF) return colorHex(color);
   final opacity = (alpha / 0xFF * 100).round();
   return '${colorHex(color)} · $opacity%';
+}
+
+/// CSS notation, with the alpha channel included when it is not opaque.
+String colorCssValue(Color color) {
+  final argb = color.toARGB32();
+  final alpha = (argb >> 24) & 0xFF;
+  if (alpha == 0xFF) return colorHex(color);
+  return '${colorHex(color)}'
+      '${alpha.toRadixString(16).padLeft(2, '0').toUpperCase()}';
+}
+
+double contrastRatio(Color foreground, Color background) {
+  final first = Color.alphaBlend(foreground, background).computeLuminance();
+  final second = background.computeLuminance();
+  final lighter = first > second ? first : second;
+  final darker = first > second ? second : first;
+  return (lighter + 0.05) / (darker + 0.05);
 }

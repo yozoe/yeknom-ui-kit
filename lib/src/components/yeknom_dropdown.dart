@@ -153,19 +153,11 @@ class _YeknomDropdownChevron extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = YeknomPalette.of(context);
-    return Container(
-      width: 28,
-      height: 28,
-      margin: const EdgeInsetsDirectional.only(end: YeknomSpacing.sm),
-      decoration: BoxDecoration(
-        color: palette.raised,
-        border: Border.all(color: palette.border),
-        borderRadius: YeknomRadii.compact,
-      ),
-      alignment: Alignment.center,
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(end: YeknomSpacing.xs),
       child: Icon(
         Icons.unfold_more_rounded,
-        size: 16,
+        size: 18,
         color: enabled ? palette.muted : palette.faint,
       ),
     );

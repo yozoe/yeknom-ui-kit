@@ -159,7 +159,12 @@ class _DesktopShell extends StatelessWidget {
           child: Column(
             children: [
               _WorkspaceHeader(section: selected),
-              Expanded(child: _CatalogPage(section: selected)),
+              Expanded(
+                child: _CatalogPage(
+                  section: selected,
+                  onSectionChanged: onSectionChanged,
+                ),
+              ),
             ],
           ),
         ),
@@ -256,7 +261,12 @@ class _CompactShell extends StatelessWidget {
           ),
         ),
         Divider(height: 1, color: palette.border),
-        Expanded(child: _CatalogPage(section: selected)),
+        Expanded(
+          child: _CatalogPage(
+            section: selected,
+            onSectionChanged: onSectionChanged,
+          ),
+        ),
       ],
     );
   }
@@ -645,39 +655,34 @@ class _ThemeModeSelector extends StatelessWidget {
     return YeknomSegmentedTabs<ThemeMode>(
       key: const ValueKey('theme_mode_selector'),
       segments: [
-        ButtonSegment(
-          value: ThemeMode.system,
-          icon: const Icon(
-            Icons.brightness_auto_outlined,
-            key: ValueKey('theme_mode_system'),
-            size: 16,
-          ),
-          label: compact ? null : const Text('自动'),
-          tooltip: '跟随系统',
+        _segment(
+          ThemeMode.system,
+          '自动',
+          '跟随系统',
+          Icons.brightness_auto_outlined,
         ),
-        ButtonSegment(
-          value: ThemeMode.light,
-          icon: const Icon(
-            Icons.light_mode_outlined,
-            key: ValueKey('theme_mode_light'),
-            size: 16,
-          ),
-          label: compact ? null : const Text('浅色'),
-          tooltip: '浅色主题',
-        ),
-        ButtonSegment(
-          value: ThemeMode.dark,
-          icon: const Icon(
-            Icons.dark_mode_outlined,
-            key: ValueKey('theme_mode_dark'),
-            size: 16,
-          ),
-          label: compact ? null : const Text('深色'),
-          tooltip: '深色主题',
-        ),
+        _segment(ThemeMode.light, '浅色', '浅色主题', Icons.light_mode_outlined),
+        _segment(ThemeMode.dark, '深色', '深色主题', Icons.dark_mode_outlined),
       ],
       selected: {themeMode},
       onSelectionChanged: (selection) => onChanged(selection.first),
+    );
+  }
+
+  /// The sidebar is too narrow for an icon beside each label, so every layout
+  /// shows one or the other.
+  ButtonSegment<ThemeMode> _segment(
+    ThemeMode mode,
+    String label,
+    String tooltip,
+    IconData icon,
+  ) {
+    final key = ValueKey('theme_mode_${mode.name}');
+    return ButtonSegment(
+      value: mode,
+      icon: compact ? Icon(icon, key: key, size: 16) : null,
+      label: compact ? null : Text(label, key: key),
+      tooltip: tooltip,
     );
   }
 }
@@ -702,9 +707,10 @@ extension on YeknomColorPreset {
 }
 
 class _CatalogPage extends StatelessWidget {
-  const _CatalogPage({required this.section});
+  const _CatalogPage({required this.section, required this.onSectionChanged});
 
   final CatalogSection section;
+  final ValueChanged<CatalogSection> onSectionChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -715,22 +721,68 @@ class _CatalogPage extends StatelessWidget {
           : const Duration(milliseconds: 180),
       switchInCurve: Curves.easeOutCubic,
       switchOutCurve: Curves.easeInCubic,
-      child: Scrollbar(
+      // The default layout centers pages shorter than the window, which moves
+      // the header when switching sections.
+      layoutBuilder: (currentChild, previousChildren) => Stack(
+        fit: StackFit.expand,
+        children: [...previousChildren, ?currentChild],
+      ),
+      child: _CatalogScrollView(
         key: ValueKey(section),
-        child: SingleChildScrollView(
-          key: PageStorageKey(section),
-          padding: const EdgeInsets.fromLTRB(24, 28, 24, 48),
-          child: Align(
-            alignment: Alignment.topCenter,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 1180),
-              child: switch (section) {
-                CatalogSection.overview => const OverviewPage(),
-                CatalogSection.foundations => const FoundationsPage(),
-                CatalogSection.components => const ComponentsPage(),
-                CatalogSection.states => const StatesPage(),
-              },
-            ),
+        section: section,
+        onSectionChanged: onSectionChanged,
+      ),
+    );
+  }
+}
+
+/// Owns the controller shared by the scrollbar and its scroll view.
+///
+/// Desktop scroll views do not attach to the primary controller, so without an
+/// explicit one the scrollbar throws as soon as the pointer reaches it.
+class _CatalogScrollView extends StatefulWidget {
+  const _CatalogScrollView({
+    required this.section,
+    required this.onSectionChanged,
+    super.key,
+  });
+
+  final CatalogSection section;
+  final ValueChanged<CatalogSection> onSectionChanged;
+
+  @override
+  State<_CatalogScrollView> createState() => _CatalogScrollViewState();
+}
+
+class _CatalogScrollViewState extends State<_CatalogScrollView> {
+  final _controller = ScrollController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scrollbar(
+      controller: _controller,
+      child: SingleChildScrollView(
+        key: PageStorageKey(widget.section),
+        controller: _controller,
+        padding: const EdgeInsets.fromLTRB(24, 28, 24, 48),
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 1180),
+            child: switch (widget.section) {
+              CatalogSection.overview => OverviewPage(
+                onSectionSelected: widget.onSectionChanged,
+              ),
+              CatalogSection.foundations => const FoundationsPage(),
+              CatalogSection.components => const ComponentsPage(),
+              CatalogSection.states => const StatesPage(),
+            },
           ),
         ),
       ),

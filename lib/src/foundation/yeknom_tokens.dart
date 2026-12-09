@@ -11,9 +11,30 @@ abstract final class YeknomSpacing {
 }
 
 abstract final class YeknomRadii {
-  static const compact = BorderRadius.all(Radius.circular(8));
+  static const compact = BorderRadius.all(Radius.circular(6));
   static const control = BorderRadius.all(Radius.circular(9));
   static const medium = BorderRadius.all(Radius.circular(12));
   static const large = BorderRadius.all(Radius.circular(16));
   static const pill = BorderRadius.all(Radius.circular(999));
+}
+
+abstract final class YeknomTypography {
+  /// Line height for supporting text that may wrap.
+  static const bodyHeight = 1.45;
+
+  /// Fixed-width style for code, identifiers and token values.
+  ///
+  /// The generic `monospace` family only resolves on some platforms, so the
+  /// fallback list names the fixed-width fonts that ship with each system.
+  static const mono = TextStyle(
+    fontFamily: 'Menlo',
+    fontFamilyFallback: [
+      'SF Mono',
+      'Cascadia Mono',
+      'Consolas',
+      'Roboto Mono',
+      'DejaVu Sans Mono',
+      'monospace',
+    ],
+  );
 }

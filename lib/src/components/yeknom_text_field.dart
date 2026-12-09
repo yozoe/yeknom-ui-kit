@@ -59,6 +59,11 @@ class YeknomTextField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Typed text follows the hint size, so a value does not jump in scale when
+    // it replaces the hint.
+    final inputSize =
+        decoration?.hintStyle?.fontSize ??
+        Theme.of(context).inputDecorationTheme.hintStyle?.fontSize;
     return TextField(
       controller: controller,
       focusNode: focusNode,
@@ -66,7 +71,9 @@ class YeknomTextField extends StatelessWidget {
       keyboardType: keyboardType,
       textInputAction: textInputAction,
       textCapitalization: textCapitalization,
-      style: style,
+      style: inputSize == null
+          ? style
+          : TextStyle(fontSize: inputSize).merge(style),
       textAlign: textAlign,
       autofocus: autofocus,
       readOnly: readOnly,

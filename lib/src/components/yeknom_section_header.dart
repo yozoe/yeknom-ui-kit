@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../foundation/yeknom_palette.dart';
+import '../foundation/yeknom_tokens.dart';
 
 class YeknomSectionHeader extends StatelessWidget {
   const YeknomSectionHeader({
@@ -45,7 +46,7 @@ class YeknomSectionHeader extends StatelessWidget {
                   title,
                   style: TextStyle(
                     color: palette.trace,
-                    fontSize: 13.5,
+                    fontSize: 14,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -56,8 +57,8 @@ class YeknomSectionHeader extends StatelessWidget {
                   description,
                   style: TextStyle(
                     color: palette.muted,
-                    fontSize: 10.5,
-                    height: 1.35,
+                    fontSize: 12,
+                    height: YeknomTypography.bodyHeight,
                   ),
                 ),
               ],

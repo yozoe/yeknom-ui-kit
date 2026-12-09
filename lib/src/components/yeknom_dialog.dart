@@ -25,7 +25,6 @@ class YeknomDialogAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = YeknomPalette.of(context);
     return switch (variant) {
       YeknomDialogActionVariant.primary => YeknomButton.filled(
         onPressed: onPressed,
@@ -41,14 +40,7 @@ class YeknomDialogAction extends StatelessWidget {
         onPressed: onPressed,
         icon: icon,
         label: label,
-        style: FilledButton.styleFrom(
-          backgroundColor: palette.fault,
-          foregroundColor:
-              ThemeData.estimateBrightnessForColor(palette.fault) ==
-                  Brightness.dark
-              ? Colors.white
-              : const Color(0xFF32120D),
-        ),
+        danger: true,
       ),
     };
   }
@@ -128,7 +120,6 @@ class YeknomDialog extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              ExcludeSemantics(child: Container(height: 3, color: accent)),
               Padding(
                 padding: const EdgeInsetsDirectional.fromSTEB(
                   YeknomSpacing.lg,
