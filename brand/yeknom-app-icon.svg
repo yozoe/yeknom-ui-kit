@@ -1,14 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-labelledby="title desc">
   <title id="title">Yeknom UI Kit app icon</title>
-  <desc id="desc">A desktop-optimized asymmetric curved Y-shaped signal path inside a padded workbench tile.</desc>
-  <rect x="96" y="96" width="832" height="832" rx="190" fill="#12191C"/>
-  <rect x="120" y="120" width="784" height="784" rx="166" fill="#1B2529" stroke="#DCE6E3" stroke-opacity=".14" stroke-width="4"/>
-  <path d="M352 348c52 28 104 104 160 164" fill="none" stroke="#E6B36A" stroke-width="104" stroke-linecap="round"/>
-  <path d="M732 274c-66 36-132 142-220 238" fill="none" stroke="#78B9C7" stroke-width="104" stroke-linecap="round"/>
-  <path d="M512 512c12 84-12 168 0 252" fill="none" stroke="#DCE6E3" stroke-width="104" stroke-linecap="round"/>
-  <path d="M362 350c28 20 52 48 72 76" fill="none" stroke="#FFF0C6" stroke-opacity=".28" stroke-width="16" stroke-linecap="round"/>
-  <path d="M722 278c-40 28-74 70-102 114" fill="none" stroke="#D8FBFC" stroke-opacity=".26" stroke-width="16" stroke-linecap="round"/>
-  <path d="M524 574c0 34-6 68-12 98" fill="none" stroke="#FFFFFF" stroke-opacity=".24" stroke-width="16" stroke-linecap="round"/>
-  <circle cx="512" cy="512" r="68" fill="#1B2529"/>
-  <circle cx="512" cy="512" r="28" fill="#E6B36A"/>
+  <desc id="desc">Three component panels form a cube whose seams draw the letter Y.</desc>
+  <defs>
+    <linearGradient id="tile" gradientUnits="userSpaceOnUse" x1="512" y1="100" x2="512" y2="924"><stop stop-color="#FFFFFF"/><stop offset="1" stop-color="#E3E8F4"/></linearGradient>
+    <linearGradient id="top" gradientUnits="userSpaceOnUse" x1="512" y1="170" x2="512" y2="480"><stop stop-color="#5FE0D8"/><stop offset="1" stop-color="#1FAFB8"/></linearGradient>
+    <linearGradient id="left" gradientUnits="userSpaceOnUse" x1="270" y1="380" x2="512" y2="800"><stop stop-color="#6E86FF"/><stop offset="1" stop-color="#3947CC"/></linearGradient>
+    <linearGradient id="right" gradientUnits="userSpaceOnUse" x1="760" y1="360" x2="512" y2="800"><stop stop-color="#B08CFF"/><stop offset="1" stop-color="#6D42D6"/></linearGradient>
+  </defs>
+  <path d="M338.08000000000004 100H685.92C854.25 100 924 169.75 924 338.08000000000004V685.92C924 854.25 854.25 924 685.92 924H338.08000000000004C169.75 924 100 854.25 100 685.92V338.08000000000004C100 169.75 169.75 100 338.08000000000004 100Z" fill="url(#tile)"/>
+  <path d="M338.77599999999995 103.0H685.224C851.925 103.0 921.0 172.075 921.0 338.77599999999995V685.224C921.0 851.925 851.925 921.0 685.224 921.0H338.77599999999995C172.075 921.0 103.0 851.925 103.0 685.224V338.77599999999995C103.0 172.075 172.075 103.0 338.77599999999995 103.0Z" fill="none" stroke="#CBD2E3" stroke-width="6"/>
+  <path d="M512.0 255.7L665.0 344.0L512.0 432.3L359.0 344.0Z" fill="url(#top)" stroke="url(#top)" stroke-width="60" stroke-linejoin="round"/>
+  <path d="M290.0 463.5L443.0 551.8L443.0 728.5L290.0 640.2Z" fill="url(#left)" stroke="url(#left)" stroke-width="60" stroke-linejoin="round"/>
+  <path d="M734.0 463.5L734.0 640.2L581.0 728.5L581.0 551.8Z" fill="url(#right)" stroke="url(#right)" stroke-width="60" stroke-linejoin="round"/>
 </svg>

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-labelledby="title desc">
+  <title id="title">Yeknom UI Kit app icon, 64 px</title>
+  <desc id="desc">Three component panels form a cube whose seams draw the letter Y. Stronger outline for 64 pixels.</desc>
+  <defs>
+    <linearGradient id="tile" gradientUnits="userSpaceOnUse" x1="512" y1="100" x2="512" y2="924"><stop stop-color="#FFFFFF"/><stop offset="1" stop-color="#E3E8F4"/></linearGradient>
+    <linearGradient id="top" gradientUnits="userSpaceOnUse" x1="512" y1="170" x2="512" y2="480"><stop stop-color="#5FE0D8"/><stop offset="1" stop-color="#1FAFB8"/></linearGradient>
+    <linearGradient id="left" gradientUnits="userSpaceOnUse" x1="270" y1="380" x2="512" y2="800"><stop stop-color="#6E86FF"/><stop offset="1" stop-color="#3947CC"/></linearGradient>
+    <linearGradient id="right" gradientUnits="userSpaceOnUse" x1="760" y1="360" x2="512" y2="800"><stop stop-color="#B08CFF"/><stop offset="1" stop-color="#6D42D6"/></linearGradient>
+  </defs>
+  <path d="M339.20000000000005 96H684.8C856.75 96 928 167.25 928 339.20000000000005V684.8C928 856.75 856.75 928 684.8 928H339.20000000000005C167.25 928 96 856.75 96 684.8V339.20000000000005C96 167.25 167.25 96 339.20000000000005 96Z" fill="url(#tile)"/>
+  <path d="M341.056 104.0H682.944C850.55 104.0 920.0 173.45 920.0 341.056V682.944C920.0 850.55 850.55 920.0 682.944 920.0H341.056C173.45 920.0 104.0 850.55 104.0 682.944V341.056C104.0 173.45 173.45 104.0 341.056 104.0Z" fill="none" stroke="#B4BDD3" stroke-width="16"/>
+  <path d="M512.0 248.8L669.9 340.0L512.0 431.2L354.1 340.0Z" fill="url(#top)" stroke="url(#top)" stroke-width="60" stroke-linejoin="round"/>
+  <path d="M284.1 461.2L442.0 552.4L442.0 734.8L284.1 643.6Z" fill="url(#left)" stroke="url(#left)" stroke-width="60" stroke-linejoin="round"/>
+  <path d="M739.9 461.2L739.9 643.6L582.0 734.8L582.0 552.4Z" fill="url(#right)" stroke="url(#right)" stroke-width="60" stroke-linejoin="round"/>
+</svg>

@@ -1,14 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
   <title id="title">Yeknom logo</title>
-  <desc id="desc">An asymmetric curved Y-shaped signal path inside a rounded workbench tile.</desc>
-  <rect x="16" y="16" width="480" height="480" rx="128" fill="#12191C"/>
-  <rect x="36" y="36" width="440" height="440" rx="108" fill="#1B2529" stroke="#DCE6E3" stroke-opacity=".14" stroke-width="2"/>
-  <path d="M176 174c26 14 52 52 80 82" fill="none" stroke="#E6B36A" stroke-width="52" stroke-linecap="round"/>
-  <path d="M366 137c-33 18-66 71-110 119" fill="none" stroke="#78B9C7" stroke-width="52" stroke-linecap="round"/>
-  <path d="M256 256c6 42-6 84 0 126" fill="none" stroke="#DCE6E3" stroke-width="52" stroke-linecap="round"/>
-  <path d="M181 175c14 10 26 24 36 38" fill="none" stroke="#FFF0C6" stroke-opacity=".28" stroke-width="8" stroke-linecap="round"/>
-  <path d="M361 139c-20 14-37 35-51 57" fill="none" stroke="#D8FBFC" stroke-opacity=".26" stroke-width="8" stroke-linecap="round"/>
-  <path d="M262 287c0 17-3 34-6 49" fill="none" stroke="#FFFFFF" stroke-opacity=".24" stroke-width="8" stroke-linecap="round"/>
-  <circle cx="256" cy="256" r="34" fill="#1B2529"/>
-  <circle cx="256" cy="256" r="14" fill="#E6B36A"/>
+  <desc id="desc">Three component panels form a cube whose seams draw the letter Y.</desc>
+  <defs>
+    <linearGradient id="top" gradientUnits="userSpaceOnUse" x1="256" y1="15.8" x2="256" y2="233.5"><stop stop-color="#5FE0D8"/><stop offset="1" stop-color="#1FAFB8"/></linearGradient>
+    <linearGradient id="left" gradientUnits="userSpaceOnUse" x1="86.0" y1="163.3" x2="256" y2="458.3"><stop stop-color="#6E86FF"/><stop offset="1" stop-color="#3947CC"/></linearGradient>
+    <linearGradient id="right" gradientUnits="userSpaceOnUse" x1="430.2" y1="149.2" x2="256" y2="458.3"><stop stop-color="#B08CFF"/><stop offset="1" stop-color="#6D42D6"/></linearGradient>
+  </defs>
+  <path d="M256.0 76.0L363.5 138.0L256.0 200.0L148.5 138.0Z" fill="url(#top)" stroke="url(#top)" stroke-width="42.14285714285714" stroke-linejoin="round"/>
+  <path d="M100.1 221.9L207.5 284.0L207.5 408.1L100.1 346.0Z" fill="url(#left)" stroke="url(#left)" stroke-width="42.14285714285714" stroke-linejoin="round"/>
+  <path d="M411.9 221.9L411.9 346.0L304.5 408.1L304.5 284.0Z" fill="url(#right)" stroke="url(#right)" stroke-width="42.14285714285714" stroke-linejoin="round"/>
 </svg>

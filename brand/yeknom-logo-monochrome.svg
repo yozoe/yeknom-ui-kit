@@ -1,11 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
   <title id="title">Yeknom monochrome logo</title>
-  <desc id="desc">A single-color asymmetric curved Y-shaped signal path.</desc>
-  <g fill="none" stroke="#172326" stroke-width="52" stroke-linecap="round">
-    <path d="M176 174c26 14 52 52 80 82"/>
-    <path d="M366 137c-33 18-66 71-110 119"/>
-    <path d="M256 256c6 42-6 84 0 126"/>
-  </g>
-  <circle cx="256" cy="256" r="34" fill="#FFFFFF"/>
-  <circle cx="256" cy="256" r="14" fill="#172326"/>
+  <desc id="desc">Three component panels form a cube whose seams draw the letter Y.</desc>
+  <path d="M256.0 76.0L363.4 138.0L256.0 200.0L148.6 138.0Z" fill="#142023" stroke="#142023" stroke-width="42" stroke-linejoin="round"/>
+  <path d="M100.1 222.0L207.5 284.0L207.5 408.0L100.1 346.0Z" fill="#142023" stroke="#142023" stroke-width="42" stroke-linejoin="round"/>
+  <path d="M411.9 222.0L411.9 346.0L304.5 408.0L304.5 284.0Z" fill="#142023" stroke="#142023" stroke-width="42" stroke-linejoin="round"/>
 </svg>

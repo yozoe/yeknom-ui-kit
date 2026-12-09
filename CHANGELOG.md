@@ -17,6 +17,8 @@
 - 新增近黑石墨底与功能蓝强调色构成的 `deepGraphite` 深石墨颜色组合。
 - `YeknomTheme` 支持独立组合颜色预设与浅色、深色模式，并保持原有默认配色兼容。
 - Catalog 增加颜色组合切换和即时预览。
+- 重新设计 Logo 与 Catalog 应用图标：三块组件拼成立方体，接缝构成字母 Y；旧版归档在
+  `brand/archive/v4`。
 - Toast 未显式配置颜色时跟随当前语义色，并保留静态颜色覆盖能力。
 - 改善低强调文字对比度及短窗口下的 Catalog 侧栏滚动。
 - 新增统一风格的 `YeknomListCard`、`YeknomDropdown`、`YeknomDialog` 和
