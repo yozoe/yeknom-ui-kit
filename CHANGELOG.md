@@ -1,5 +1,24 @@
 ## Unreleased
 
+- 新增侧边导航项 `YeknomNavItem`：选中时左侧显示 3px 主色竖条和选中底色，键盘
+  焦点显示描边，Enter/空格可触发；`compact` 只显示图标并自带 Tooltip；读屏统一
+  播报为带选中状态的按钮，`onPressed` 为空时禁用。
+- 新增行内提示 `YeknomNotice`：按 `YeknomTone` 着色的图标加说明文字，可选标题和
+  操作；窄容器中操作按钮移到文字下方，不会溢出。
+- 新增配色预览 `YeknomPresetSwatch`（主色、辅助色、成功色三个色点，随当前明暗变化），
+  `yeknom_app.dart` 也导出它。`YeknomColorPreset` 新增中文名称 `label`
+  （工作台、石墨……海盐），与配色定义放在一起维护。按名称还原配色请使用
+  `YeknomColorPreset.values.asNameMap()`。
+- `YeknomTypography` 新增 `eyebrow` 等宽小标题样式（需自行传入大写文字，不含颜色）。
+- `YeknomDialog` 新增 `static Future<bool> confirm(...)`：确认返回 `true`，取消、
+  Esc 或点击遮罩返回 `false`；`danger: true` 使用危险样式并让取消按钮获得焦点。
+  `YeknomDialogAction` 随之新增 `autofocus`。
+- `YeknomIconFrame` 新增 `text`，可显示一两个字符（如首字母），与 `icon` 二选一；
+  文字会缩放以适应容器。`icon` 不再是必填参数。
+- Catalog 外壳改用 `YeknomNavItem`、`YeknomTypography.eyebrow`、
+  `YeknomPresetSwatch` 和 `YeknomColorPreset.label`，删除对应私有实现；等宽文字不再
+  使用在 macOS 上无法解析的 `monospace` 字体名。组件页展示新控件。
+
 - 将 UI Kit 划分为 Workbench 管理后台体验与 App 用户端体验；两者共享语义色，
   但使用独立的页面结构和 ThemeData。
 - 新增 `yeknom_foundation.dart`、`yeknom_workbench.dart` 和

@@ -18,11 +18,9 @@ class CatalogPageHeader extends StatelessWidget {
         children: [
           Text(
             section.eyebrow,
-            style: TextStyle(
+            style: YeknomTypography.eyebrow.copyWith(
               color: palette.signal,
-              fontFamily: 'monospace',
               fontSize: 10,
-              fontWeight: FontWeight.w700,
               letterSpacing: 1.4,
             ),
           ),

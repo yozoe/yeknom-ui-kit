@@ -78,6 +78,7 @@ class _DesktopShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = YeknomPalette.of(context);
+    final eyebrow = YeknomTypography.eyebrow.copyWith(color: palette.muted);
     return Row(
       key: const ValueKey('workbench_desktop_shell'),
       children: [
@@ -94,9 +95,9 @@ class _DesktopShell extends StatelessWidget {
                     children: [
                       const _BrandLockup(),
                       Divider(color: palette.border),
-                      const Padding(
-                        padding: EdgeInsets.fromLTRB(18, 18, 18, 8),
-                        child: _NavigationLabel(),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(18, 18, 18, 8),
+                        child: Text('CATALOG', style: eyebrow),
                       ),
                     ],
                   ),
@@ -108,10 +109,10 @@ class _DesktopShell extends StatelessWidget {
                       for (final section in CatalogSection.values)
                         Padding(
                           padding: const EdgeInsets.only(bottom: 4),
-                          child: _NavigationButton(
+                          child: _SectionNavItem(
                             section: section,
                             selected: section == selected,
-                            onPressed: () => onSectionChanged(section),
+                            onSelected: onSectionChanged,
                           ),
                         ),
                     ],
@@ -129,14 +130,14 @@ class _DesktopShell extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            const _ThemeLabel(),
+                            Text('APPEARANCE', style: eyebrow),
                             const SizedBox(height: YeknomSpacing.sm),
                             _ThemeModeSelector(
                               themeMode: themeMode,
                               onChanged: onThemeModeChanged,
                             ),
                             const SizedBox(height: YeknomSpacing.md),
-                            const _ColorLabel(),
+                            Text('COLOR COMBINATION', style: eyebrow),
                             const SizedBox(height: YeknomSpacing.sm),
                             _ColorPresetSelector(
                               preset: colorPreset,
@@ -248,10 +249,10 @@ class _CompactShell extends StatelessWidget {
             child: Row(
               children: [
                 for (final section in CatalogSection.values) ...[
-                  _CompactNavigationButton(
+                  _SectionNavItem(
                     section: section,
                     selected: section == selected,
-                    onPressed: () => onSectionChanged(section),
+                    onSelected: onSectionChanged,
                   ),
                   if (section != CatalogSection.values.last)
                     const SizedBox(width: 6),
@@ -305,12 +306,8 @@ class _BrandLockup extends StatelessWidget {
                   'VISUAL SYSTEM',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
+                  style: YeknomTypography.eyebrow.copyWith(
                     color: palette.signal,
-                    fontFamily: 'monospace',
-                    fontSize: 8.5,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 1.15,
                   ),
                 ),
               ],
@@ -322,133 +319,25 @@ class _BrandLockup extends StatelessWidget {
   }
 }
 
-class _NavigationLabel extends StatelessWidget {
-  const _NavigationLabel();
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = YeknomPalette.of(context);
-    return Text(
-      'CATALOG',
-      style: TextStyle(
-        color: palette.muted,
-        fontFamily: 'monospace',
-        fontSize: 9,
-        fontWeight: FontWeight.w700,
-        letterSpacing: 1.15,
-      ),
-    );
-  }
-}
-
-class _NavigationButton extends StatelessWidget {
-  const _NavigationButton({
+class _SectionNavItem extends StatelessWidget {
+  const _SectionNavItem({
     required this.section,
     required this.selected,
-    required this.onPressed,
+    required this.onSelected,
   });
 
   final CatalogSection section;
   final bool selected;
-  final VoidCallback onPressed;
+  final ValueChanged<CatalogSection> onSelected;
 
   @override
   Widget build(BuildContext context) {
-    final palette = YeknomPalette.of(context);
-    final color = selected ? palette.active : palette.muted;
-    return Material(
-      color: selected ? palette.selected : Colors.transparent,
-      borderRadius: YeknomRadii.control,
-      child: InkWell(
-        key: ValueKey('catalog_nav_${section.name}'),
-        onTap: onPressed,
-        borderRadius: YeknomRadii.control,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-          child: Row(
-            children: [
-              Container(
-                width: 3,
-                height: 22,
-                decoration: BoxDecoration(
-                  color: selected ? palette.active : Colors.transparent,
-                  borderRadius: YeknomRadii.pill,
-                ),
-              ),
-              const SizedBox(width: 9),
-              Icon(section.icon, color: color, size: 18),
-              const SizedBox(width: 9),
-              Expanded(
-                child: Text(
-                  section.label,
-                  style: TextStyle(
-                    color: selected ? palette.trace : palette.muted,
-                    fontSize: 12,
-                    fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
-                  ),
-                ),
-              ),
-              if (selected)
-                Icon(
-                  Icons.chevron_right_rounded,
-                  color: palette.active,
-                  size: 17,
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _CompactNavigationButton extends StatelessWidget {
-  const _CompactNavigationButton({
-    required this.section,
-    required this.selected,
-    required this.onPressed,
-  });
-
-  final CatalogSection section;
-  final bool selected;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = YeknomPalette.of(context);
-    return Material(
-      color: selected ? palette.selected : palette.field,
-      shape: RoundedRectangleBorder(
-        borderRadius: YeknomRadii.control,
-        side: BorderSide(color: selected ? palette.active : palette.border),
-      ),
-      child: InkWell(
-        key: ValueKey('catalog_nav_${section.name}'),
-        onTap: onPressed,
-        customBorder: RoundedRectangleBorder(borderRadius: YeknomRadii.control),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                section.icon,
-                color: selected ? palette.active : palette.muted,
-                size: 16,
-              ),
-              const SizedBox(width: 7),
-              Text(
-                section.label,
-                style: TextStyle(
-                  color: selected ? palette.trace : palette.muted,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+    return YeknomNavItem(
+      key: ValueKey('catalog_nav_${section.name}'),
+      icon: section.icon,
+      label: section.label,
+      selected: selected,
+      onPressed: () => onSelected(section),
     );
   }
 }
@@ -474,55 +363,14 @@ class _WorkspaceHeader extends StatelessWidget {
           const SizedBox(width: 9),
           Text(
             section.eyebrow,
-            style: TextStyle(
+            style: YeknomTypography.eyebrow.copyWith(
               color: palette.trace,
-              fontFamily: 'monospace',
               fontSize: 10.5,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.9,
             ),
           ),
           const Spacer(),
           const CatalogVersion(),
         ],
-      ),
-    );
-  }
-}
-
-class _ThemeLabel extends StatelessWidget {
-  const _ThemeLabel();
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = YeknomPalette.of(context);
-    return Text(
-      'APPEARANCE',
-      style: TextStyle(
-        color: palette.muted,
-        fontFamily: 'monospace',
-        fontSize: 9,
-        fontWeight: FontWeight.w700,
-        letterSpacing: 1.05,
-      ),
-    );
-  }
-}
-
-class _ColorLabel extends StatelessWidget {
-  const _ColorLabel();
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = YeknomPalette.of(context);
-    return Text(
-      'COLOR COMBINATION',
-      style: TextStyle(
-        color: palette.muted,
-        fontFamily: 'monospace',
-        fontSize: 9,
-        fontWeight: FontWeight.w700,
-        letterSpacing: 1.05,
       ),
     );
   }
@@ -556,7 +404,7 @@ class _ColorPresetSelector extends StatelessWidget {
             value: option,
             child: Row(
               children: [
-                _PresetSignal(preset: option),
+                YeknomPresetSwatch(preset: option),
                 const SizedBox(width: YeknomSpacing.md),
                 Text(option.label),
                 if (option == preset) ...[
@@ -570,7 +418,7 @@ class _ColorPresetSelector extends StatelessWidget {
       child: compact
           ? Padding(
               padding: const EdgeInsets.all(8),
-              child: _PresetSignal(preset: preset, compact: true),
+              child: YeknomPresetSwatch(preset: preset, size: 7),
             )
           : Container(
               height: 38,
@@ -582,7 +430,7 @@ class _ColorPresetSelector extends StatelessWidget {
               ),
               child: Row(
                 children: [
-                  _PresetSignal(preset: preset),
+                  YeknomPresetSwatch(preset: preset),
                   const SizedBox(width: YeknomSpacing.sm),
                   Expanded(
                     child: Text(
@@ -606,35 +454,6 @@ class _ColorPresetSelector extends StatelessWidget {
       button: true,
       label: '配色方案：${preset.label}',
       child: button,
-    );
-  }
-}
-
-class _PresetSignal extends StatelessWidget {
-  const _PresetSignal({required this.preset, this.compact = false});
-
-  final YeknomColorPreset preset;
-  final bool compact;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = YeknomPalette.fromPreset(
-      preset,
-      Theme.of(context).brightness,
-    );
-    final size = compact ? 7.0 : 8.0;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        for (final color in [colors.active, colors.signal, colors.ack]) ...[
-          Container(
-            width: size,
-            height: size,
-            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-          ),
-          if (color != colors.ack) const SizedBox(width: 3),
-        ],
-      ],
     );
   }
 }
@@ -685,25 +504,6 @@ class _ThemeModeSelector extends StatelessWidget {
       tooltip: tooltip,
     );
   }
-}
-
-extension on YeknomColorPreset {
-  String get label => switch (this) {
-    YeknomColorPreset.workbench => '工作台',
-    YeknomColorPreset.graphite => '石墨',
-    YeknomColorPreset.obsidian => '黑曜',
-    YeknomColorPreset.midnight => '午夜',
-    YeknomColorPreset.sage => '护眼',
-    YeknomColorPreset.morandi => '莫兰迪',
-    YeknomColorPreset.pine => '松林',
-    YeknomColorPreset.frost => '雪境',
-    YeknomColorPreset.ink => '纸墨',
-    YeknomColorPreset.sunset => '晚霞',
-    YeknomColorPreset.matcha => '抹茶',
-    YeknomColorPreset.burgundy => '酒红',
-    YeknomColorPreset.volt => '电光',
-    YeknomColorPreset.seaSalt => '海盐',
-  };
 }
 
 class _CatalogPage extends StatelessWidget {
@@ -798,9 +598,8 @@ class CatalogVersion extends StatelessWidget {
     final palette = YeknomPalette.of(context);
     return Text(
       'v0.3.0',
-      style: TextStyle(
+      style: YeknomTypography.mono.copyWith(
         color: palette.muted,
-        fontFamily: 'monospace',
         fontSize: 9.5,
         fontWeight: FontWeight.w600,
       ),
@@ -822,12 +621,7 @@ class _CatalogFooterStatus extends StatelessWidget {
         const SizedBox(width: 6),
         Text(
           'READY',
-          style: TextStyle(
-            color: palette.muted,
-            fontFamily: 'monospace',
-            fontSize: 9,
-            fontWeight: FontWeight.w700,
-          ),
+          style: YeknomTypography.eyebrow.copyWith(color: palette.muted),
         ),
       ],
     );

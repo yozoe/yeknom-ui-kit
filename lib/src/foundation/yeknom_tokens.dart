@@ -27,14 +27,31 @@ abstract final class YeknomTypography {
   /// The generic `monospace` family only resolves on some platforms, so the
   /// fallback list names the fixed-width fonts that ship with each system.
   static const mono = TextStyle(
-    fontFamily: 'Menlo',
-    fontFamilyFallback: [
-      'SF Mono',
-      'Cascadia Mono',
-      'Consolas',
-      'Roboto Mono',
-      'DejaVu Sans Mono',
-      'monospace',
-    ],
+    fontFamily: _monoFamily,
+    fontFamilyFallback: _monoFallback,
   );
+
+  /// Small fixed-width label above a group, such as `APPEARANCE` in a sidebar.
+  ///
+  /// Pass uppercase text: a [TextStyle] cannot change letter case. The style
+  /// sets no color so it can follow the surrounding text; workbench chrome
+  /// usually pairs it with `YeknomPalette.muted`.
+  static const eyebrow = TextStyle(
+    fontFamily: _monoFamily,
+    fontFamilyFallback: _monoFallback,
+    fontSize: 9.5,
+    fontWeight: FontWeight.w700,
+    letterSpacing: 1.1,
+    height: 1.3,
+  );
+
+  static const _monoFamily = 'Menlo';
+  static const _monoFallback = [
+    'SF Mono',
+    'Cascadia Mono',
+    'Consolas',
+    'Roboto Mono',
+    'DejaVu Sans Mono',
+    'monospace',
+  ];
 }

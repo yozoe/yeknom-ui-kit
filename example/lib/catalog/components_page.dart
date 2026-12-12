@@ -91,6 +91,12 @@ class _CategorySection extends StatelessWidget {
                   trailing: CatalogCode('YeknomButton'),
                   child: _ButtonSample(),
                 ),
+                CatalogPanel(
+                  title: '导航项',
+                  description: '侧栏导航；收起时只显示图标，悬停显示名称。',
+                  trailing: CatalogCode('YeknomNavItem'),
+                  child: _NavItemSample(),
+                ),
               ],
               end: [
                 CatalogPanel(
@@ -158,6 +164,12 @@ class _CategorySection extends StatelessWidget {
                   trailing: CatalogCode('YeknomSurface'),
                   child: _SurfaceSample(),
                 ),
+                CatalogPanel(
+                  title: '配色色点',
+                  description: '用主色、辅助色和成功色预览一套配色，随当前明暗变化。',
+                  trailing: CatalogCode('YeknomPresetSwatch'),
+                  child: _PresetSwatchSample(),
+                ),
               ],
             ),
             _Category.feedback => const CatalogColumns(
@@ -176,6 +188,12 @@ class _CategorySection extends StatelessWidget {
                 ),
               ],
               end: [
+                CatalogPanel(
+                  title: '行内提示',
+                  description: '在内容旁说明情况；比状态徽标完整，又不替换整块内容。',
+                  trailing: CatalogCode('YeknomNotice'),
+                  child: _NoticeSample(),
+                ),
                 CatalogPanel(
                   title: '加载与骨架',
                   description: '知道内容结构时用骨架，否则用加载提示。',
@@ -721,6 +739,8 @@ class _IconFrameSample extends StatelessWidget {
           color: palette.fault,
           semanticLabel: '错误',
         ),
+        const YeknomIconFrame(text: 'YK', semanticLabel: 'Yeknom 项目'),
+        YeknomIconFrame(text: '构', color: palette.signal),
       ],
     );
   }
@@ -787,8 +807,24 @@ class _DialogSample extends StatelessWidget {
           label: const Text('打开危险操作'),
           onPressed: () => _showDanger(context),
         ),
+        YeknomButton.text(
+          label: const Text('YeknomDialog.confirm'),
+          onPressed: () => _confirm(context),
+        ),
       ],
     );
+  }
+
+  Future<void> _confirm(BuildContext context) async {
+    final confirmed = await YeknomDialog.confirm(
+      context,
+      title: '移除这个项目？',
+      message: '项目文件不会被删除，之后可以重新添加。',
+      confirmLabel: '移除',
+      cancelLabel: '取消',
+      danger: true,
+    );
+    YeknomToast.show(confirmed ? '已确认移除' : '已取消');
   }
 
   Future<void> _showConfirmation(BuildContext context) {
@@ -870,6 +906,157 @@ class _ToastSample extends StatelessWidget {
               YeknomToast.show('此 Toast 需要手动关闭', showCloseButton: true),
           label: const Text('可关闭 Toast'),
         ),
+      ],
+    );
+  }
+}
+
+class _NavItemSample extends StatefulWidget {
+  const _NavItemSample();
+
+  @override
+  State<_NavItemSample> createState() => _NavItemSampleState();
+}
+
+class _NavItemSampleState extends State<_NavItemSample> {
+  static const _items = [
+    (icon: Icons.inbox_outlined, label: '全部技能', count: 42),
+    (icon: Icons.public_rounded, label: '全局', count: 18),
+    (icon: Icons.folder_outlined, label: '项目', count: 24),
+  ];
+
+  int _selected = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = YeknomPalette.of(context);
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: CatalogExample(
+            label: '展开',
+            child: Column(
+              children: [
+                for (final (index, item) in _items.indexed) ...[
+                  YeknomNavItem(
+                    icon: item.icon,
+                    label: item.label,
+                    selected: index == _selected,
+                    trailing: Text('${item.count}'),
+                    onPressed: () => setState(() => _selected = index),
+                  ),
+                  const SizedBox(height: YeknomSpacing.xs),
+                ],
+                const YeknomNavItem(
+                  icon: Icons.lock_outline_rounded,
+                  label: '归档（不可用）',
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(width: YeknomSpacing.lg),
+        SizedBox(
+          width: 64,
+          child: CatalogExample(
+            label: '收起',
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                border: Border(left: BorderSide(color: palette.border)),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.only(left: YeknomSpacing.sm),
+                child: Column(
+                  children: [
+                    for (final (index, item) in _items.indexed) ...[
+                      YeknomNavItem(
+                        compact: true,
+                        icon: item.icon,
+                        label: item.label,
+                        tooltip: '${item.label} · ${item.count}',
+                        selected: index == _selected,
+                        onPressed: () => setState(() => _selected = index),
+                      ),
+                      const SizedBox(height: YeknomSpacing.xs),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _NoticeSample extends StatelessWidget {
+  const _NoticeSample();
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const YeknomNotice(message: '修改会在下次同步时生效。'),
+        const SizedBox(height: YeknomSpacing.sm),
+        const YeknomNotice(tone: YeknomTone.info, message: '这份副本与仓库版本一致。'),
+        const SizedBox(height: YeknomSpacing.sm),
+        const YeknomNotice(tone: YeknomTone.success, message: '已部署到 3 个项目。'),
+        const SizedBox(height: YeknomSpacing.sm),
+        YeknomNotice(
+          tone: YeknomTone.warning,
+          title: '仓库版本有更新',
+          message: '这份副本还是旧内容，可以直接更新为仓库版本。',
+          action: YeknomButton.outlined(
+            label: const Text('更新'),
+            onPressed: () => YeknomToast.showSuccess('已更新'),
+          ),
+        ),
+        const SizedBox(height: YeknomSpacing.sm),
+        const YeknomNotice(
+          tone: YeknomTone.danger,
+          message: 'SKILL.md 缺少 description 字段，代理不会加载这个技能。',
+        ),
+        const SizedBox(height: YeknomSpacing.sm),
+        const YeknomNotice(
+          tone: YeknomTone.accent,
+          icon: Icons.keyboard_command_key_rounded,
+          message: '按 ⌘K 可以在任意页面搜索技能。',
+        ),
+      ],
+    );
+  }
+}
+
+class _PresetSwatchSample extends StatelessWidget {
+  const _PresetSwatchSample();
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = YeknomPalette.of(context);
+    return Wrap(
+      spacing: YeknomSpacing.lg,
+      runSpacing: YeknomSpacing.sm,
+      children: [
+        for (final preset in YeknomColorPreset.values)
+          SizedBox(
+            width: 96,
+            child: Row(
+              children: [
+                YeknomPresetSwatch(preset: preset),
+                const SizedBox(width: YeknomSpacing.sm),
+                Flexible(
+                  child: Text(
+                    preset.label,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: palette.trace, fontSize: 12),
+                  ),
+                ),
+              ],
+            ),
+          ),
       ],
     );
   }

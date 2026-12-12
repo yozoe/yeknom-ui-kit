@@ -4,21 +4,31 @@ import 'package:flutter/material.dart';
 ///
 /// Brightness is intentionally independent from the preset: every preset has
 /// a light and dark palette so applications can still follow the system theme.
+///
+/// Restore a stored preset by name with `YeknomColorPreset.values.asNameMap()`
+/// and fall back to a default for names that no longer exist.
 enum YeknomColorPreset {
-  workbench,
-  graphite,
-  obsidian,
-  midnight,
-  sage,
-  morandi,
-  pine,
-  frost,
-  ink,
-  sunset,
-  matcha,
-  burgundy,
-  volt,
-  seaSalt,
+  workbench('工作台'),
+  graphite('石墨'),
+  obsidian('黑曜'),
+  midnight('午夜'),
+  sage('护眼'),
+  morandi('莫兰迪'),
+  pine('松林'),
+  frost('雪境'),
+  ink('纸墨'),
+  sunset('晚霞'),
+  matcha('抹茶'),
+  burgundy('酒红'),
+  volt('电光'),
+  seaSalt('海盐');
+
+  const YeknomColorPreset(this.label);
+
+  /// The preset's Chinese display name, such as `工作台` for [workbench].
+  ///
+  /// Applications in other languages can map [name] to their own wording.
+  final String label;
 }
 
 /// Semantic colors used by the Yeknom workbench visual language.

@@ -16,12 +16,16 @@ class YeknomDialogAction extends StatelessWidget {
     this.onPressed,
     this.variant = YeknomDialogActionVariant.primary,
     this.icon,
+    this.autofocus = false,
   });
 
   final Widget label;
   final VoidCallback? onPressed;
   final YeknomDialogActionVariant variant;
   final Widget? icon;
+
+  /// Whether this action takes keyboard focus when the dialog opens.
+  final bool autofocus;
 
   @override
   Widget build(BuildContext context) {
@@ -30,16 +34,19 @@ class YeknomDialogAction extends StatelessWidget {
         onPressed: onPressed,
         icon: icon,
         label: label,
+        autofocus: autofocus,
       ),
       YeknomDialogActionVariant.secondary => YeknomButton.outlined(
         onPressed: onPressed,
         icon: icon,
         label: label,
+        autofocus: autofocus,
       ),
       YeknomDialogActionVariant.danger => YeknomButton.filled(
         onPressed: onPressed,
         icon: icon,
         label: label,
+        autofocus: autofocus,
         danger: true,
       ),
     };
@@ -97,6 +104,67 @@ class YeknomDialog extends StatelessWidget {
   final double maxWidth;
   final EdgeInsets insetPadding;
   final EdgeInsetsGeometry contentPadding;
+
+  /// Asks the user to confirm an action and completes with their answer.
+  ///
+  /// Completes with `true` only when the confirm action is pressed; cancelling,
+  /// pressing Escape or tapping outside the dialog completes with `false`.
+  /// [cancelLabel] defaults to the localized Material cancel label.
+  ///
+  /// With [danger] the dialog uses the [YeknomDialog.danger] treatment and the
+  /// cancel action takes keyboard focus, so pressing Enter by accident keeps
+  /// the data. Otherwise the confirm action takes focus. [icon] defaults to a
+  /// warning sign for danger and to none otherwise.
+  static Future<bool> confirm(
+    BuildContext context, {
+    required String title,
+    required String message,
+    required String confirmLabel,
+    String? cancelLabel,
+    bool danger = false,
+    IconData? icon,
+    bool barrierDismissible = true,
+  }) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      barrierDismissible: barrierDismissible,
+      builder: (dialogContext) {
+        final actions = [
+          YeknomDialogAction(
+            variant: YeknomDialogActionVariant.secondary,
+            autofocus: danger,
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            label: Text(
+              cancelLabel ??
+                  MaterialLocalizations.of(dialogContext).cancelButtonLabel,
+            ),
+          ),
+          YeknomDialogAction(
+            variant: danger
+                ? YeknomDialogActionVariant.danger
+                : YeknomDialogActionVariant.primary,
+            autofocus: !danger,
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            label: Text(confirmLabel),
+          ),
+        ];
+        return danger
+            ? YeknomDialog.danger(
+                icon: icon ?? Icons.warning_amber_rounded,
+                title: Text(title),
+                content: Text(message),
+                actions: actions,
+              )
+            : YeknomDialog(
+                icon: icon,
+                title: Text(title),
+                content: Text(message),
+                actions: actions,
+              );
+      },
+    );
+    return confirmed ?? false;
+  }
 
   @override
   Widget build(BuildContext context) {
