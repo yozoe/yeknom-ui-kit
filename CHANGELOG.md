@@ -1,4 +1,4 @@
-## Unreleased
+## 0.4.0
 
 - 新增侧边导航项 `YeknomNavItem`：选中时左侧显示 3px 主色竖条和选中底色，键盘
   焦点显示描边，Enter/空格可触发；`compact` 只显示图标并自带 Tooltip；读屏统一
